@@ -9,7 +9,12 @@ class ObjMeshTest: public QObject
 {
     Q_OBJECT
 private slots:
+    void testParseToken();
     void testParseUnexpectedToken();
+    void testParseCorrectVertex();
+    void testParseIncorrectVertex();
+    void testParseCorrectTexture();
+    void testParseIncorrectTexture();
 };
 
 }

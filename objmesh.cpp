@@ -66,7 +66,7 @@ bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &m
         token = ObjToken::Group;
     else {
         message += QString("NUnexpected token %1").arg(head);
-        token = ObjToken::UnKnown;
+        token = ObjToken::Unknown;
         return false;
     }
     return true;

@@ -8,7 +8,6 @@
 #include <QVector3D>
 #include <QVector2D>
 
-
 namespace ObjReader {
 
 enum class ObjToken
@@ -17,7 +16,7 @@ enum class ObjToken
     Texture,
     Face,
     Group,
-    UnKnown
+    Unknown
 };
 
 class ObjMesh
