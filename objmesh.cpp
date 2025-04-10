@@ -1,5 +1,6 @@
 #include "objmesh.h"
-using namespace ObjReader;
+
+namespace ObjReader {
 
 bool read(QString filename, ObjMesh &mesh, QString &message) {
     QString errMessage = "Error:";
@@ -115,4 +116,4 @@ bool openfile(QFile &file, QString &message){
     return false;
 }
 
-
+}

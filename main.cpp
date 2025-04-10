@@ -1,7 +1,7 @@
 #include <QtCore>
 #include "objmesh.h"
-#include "objmeshtest.h"
-using namespace  ObjReader;
+//#include "objmeshtest.h"
+
 
 
 QTextStream cout(stdout, QIODevice::WriteOnly);
@@ -13,8 +13,8 @@ int main(int argc, char** argv)
 
     QString testcase("v 1 1 p\nvt 1 3"), message;
     QTextStream stream(&testcase);
-    ObjMesh mesh;
-    bool f = read(stream, mesh, message);
+    ObjReader::ObjMesh mesh;
+    bool f = ObjReader::read(stream, mesh, message);
 
     cout << f << " " << message << " " <<Qt::endl;
 }

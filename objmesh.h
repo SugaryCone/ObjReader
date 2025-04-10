@@ -9,8 +9,7 @@
 #include <QVector2D>
 
 
-namespace ObjReader
-{
+namespace ObjReader {
 
 enum class ObjToken
 {
@@ -35,9 +34,11 @@ public:
 
 bool read(QString filename, ObjMesh &mesh, QString &message);
 bool read(QTextStream &stream, ObjMesh &mesh, QString &message);
+
 bool openfile(QFile &file, QString &message);
 bool parseTokenFromLine(const QStringList &lineList, ObjToken &Token, QString &message);
 bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message);
 bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QString &message);
+
 }
 #endif // OBJMESH_H
