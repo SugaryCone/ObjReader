@@ -116,4 +116,9 @@ bool openfile(QFile &file, QString &message){
     return false;
 }
 
+bool parsePolygonFromLineBody(const QStringList &lineList, QVector<int> &polygon, QVector<int> &texture, QString &message)
+{
+
+}
+
 }

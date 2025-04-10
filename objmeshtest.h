@@ -15,6 +15,7 @@ private slots:
     void testParseIncorrectVertex();
     void testParseCorrectTexture();
     void testParseIncorrectTexture();
+    void testReadTextStream();
 };
 
 }

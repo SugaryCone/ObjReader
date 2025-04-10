@@ -75,6 +75,35 @@ void ObjMeshTest::testParseIncorrectTexture()
     QVERIFY(!isOk);
 }
 
+void ObjMeshTest::testReadTextStream()
+{
+    QString testcase("v 1 1 1\nvt 1 3");
+    QString message;
+    QTextStream stream(&testcase);
+    ObjReader::ObjMesh mesh;
+    bool isOk = read(stream, mesh, message);
+    QVERIFY(isOk);
+    stream.flush();
+
+    testcase = "v 1 1 1\nvt 1 3 1";
+    stream.setString(&testcase);
+    isOk = read(stream, mesh, message);
+    QVERIFY(isOk);
+    stream.flush();
+
+    testcase = "v 1 1 s\nvt 1 3";
+    stream.setString(&testcase);
+    isOk = read(stream, mesh, message);
+    QVERIFY(!isOk);
+    stream.flush();
+
+    testcase = "v 1 1 1 1\nvt 1 3 1 1";
+    stream.setString(&testcase);
+    isOk = read(stream, mesh, message);
+    QVERIFY(isOk);
+    stream.flush();
+}
+
 void ObjMeshTest::testParseToken()
 {
     QString message;
