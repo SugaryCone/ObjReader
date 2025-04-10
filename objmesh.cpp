@@ -1,6 +1,7 @@
 #include "objmesh.h"
+using namespace ObjReader;
 
-bool ObjMesh::read(QString filename, ObjMesh &mesh, QString &message) {
+bool read(QString filename, ObjMesh &mesh, QString &message) {
     QString errMessage = "Error:";
     QFile objFile(filename);
     if(openfile(objFile, errMessage)){
@@ -17,14 +18,12 @@ bool ObjMesh::read(QString filename, ObjMesh &mesh, QString &message) {
     return false;
 }
 
-bool ObjMesh::read(QTextStream &stream, ObjMesh &mesh, QString &message) {
+bool read(QTextStream &stream, ObjMesh &mesh, QString &message) {
     int lineCounter = 0;
     while(!stream.atEnd()){
-
-        ;
         ObjToken token;
         lineCounter++;
-         QString line = stream.readLine();
+        QString line = stream.readLine();
         QStringList lineList = line.split(' ', Qt::SkipEmptyParts);
         if(lineList.isEmpty())
             continue;
@@ -54,7 +53,7 @@ bool ObjMesh::read(QTextStream &stream, ObjMesh &mesh, QString &message) {
     return true;
 }
 
-bool ObjMesh::parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &message){
+bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &message){
     QString head = lineList[0];
     if(head == "v")
         token = ObjToken::Vertex;
@@ -72,7 +71,7 @@ bool ObjMesh::parseTokenFromLine(const QStringList &lineList, ObjToken &token, Q
     return true;
 }
 
-bool ObjMesh::parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message) {
+bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message) {
     bool parseFlag = false;
     if(lineList.size() < 4) {
         message += QString("Not enough parametrs %1").arg(lineList.size());
@@ -90,7 +89,7 @@ bool ObjMesh::parseVertexFromLineBody(const QStringList &lineList, QVector3D &ve
     return true;
 }
 
-bool ObjMesh::parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QString &message) {
+bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QString &message) {
     bool parseFlag = false;
     if(lineList.size() < 3) {
         message += QString("Not enough parametrs %1").arg(lineList.size());
@@ -108,7 +107,7 @@ bool ObjMesh::parseTextureFromLineBody(const QStringList &lineList, QVector2D &c
     return true;
 }
 
-bool ObjMesh::openfile(QFile &file, QString &message){
+bool openfile(QFile &file, QString &message){
     if(file.open(QIODevice::ReadOnly)){
         return true;
     }

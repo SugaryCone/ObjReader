@@ -1,5 +1,4 @@
-QT += gui
-
+QT += gui testlib
 CONFIG += c++17 cmdline
 
 # You can make your code fail to compile if it uses deprecated APIs.
@@ -8,12 +7,9 @@ CONFIG += c++17 cmdline
 
 SOURCES += \
         main.cpp \
-        objmesh.cpp
-
-# Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
+        objmesh.cpp \
+        objmeshtest.cpp
 
 HEADERS += \
-    objmesh.h
+    objmesh.h \
+    objmeshtest.h
