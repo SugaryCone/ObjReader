@@ -50,6 +50,11 @@ int main(int argc, char** argv)
     if(!f)
         qDebug() << message;
     cout << mesh.geometricVertices.size() << " " << mesh.polygonVertexIndices.size() << " " << Qt::endl;
+
+
+    // for (QVector<int>::const_iterator it = mesh.polygonVertexIndices.begin(); it != mesh.polygonVertexIndices.end(); ++it) {
+    //     cout << *it << Qt::endl;
+    // }
 }
 
 

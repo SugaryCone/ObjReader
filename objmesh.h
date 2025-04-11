@@ -2,7 +2,6 @@
 #define OBJMESH_H
 
 #include <QtCore>
-#include <QMap>
 #include <QVector>
 #include <QString>
 #include <QVector3D>
@@ -22,22 +21,35 @@ enum class ObjToken
 
 class ObjMesh
 {
-
 public:
     QVector<QVector3D> geometricVertices;
     QVector<QVector2D> textureCoords;
     QVector<int> polygonVertexIndices;
     QVector<int> polygonTextureIndices;
-
+    QVector<int> startPolygonVertexIndices;
+    QVector<int> startPolygonTextureIndices;
+    QVector<QPair<QString, int>> endGroupPolygonIndices;
     bool isTextureUse = false;
 };
 
-bool read(QString filename, ObjMesh &mesh, QString &message);
-bool read(QTextStream &stream, ObjMesh &mesh, QString &message);
+bool read(
+    QString filename,
+    ObjMesh &mesh,
+    QString &message);
+bool read(
+    QTextStream &stream,
+    ObjMesh &mesh,
+    QString &message);
 
 bool openfile(QFile &file, QString &message);
-bool parseTokenFromLine(const QStringList &lineList, ObjToken &Token, QString &message);
-bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message);
+bool parseTokenFromLine(
+    const QStringList &lineList,
+    ObjToken &Token,
+    QString &message);
+bool parseVertexFromLineBody(
+    const QStringList &lineList,
+    QVector3D &vertex,
+    QString &message);
 bool parsePolygon(
     const QStringList &lineList,
     QVector<int> &VertexIndices,
@@ -47,8 +59,15 @@ bool parseTexturedPolygon(
     QVector<int> &VertexIndices,
     QVector<int> &TextureIndices,
     QString &message);
+bool parseTextureFromLineBody(
+    const QStringList &lineList,
+    QVector2D &coord,
+    QString &message);
+bool parseGroupName(
+    const QStringList &lineList,
+    QString &groupName,
+    QString &message);
 bool checkIndicesInRange(const QVector<int> &indices, int range);
-bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QString &message);
 
 }
 #endif // OBJMESH_H
