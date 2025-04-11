@@ -32,7 +32,7 @@ bool openfile(QFile &file, QString &message)
 bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
 {
     ObjMesh tempMesh;
-    QString CurrentGroup = "-1";
+    tempMesh.startGroupPolygonIndices.append(QPair<QString, int>(tempMesh.defaultGroupName, 0));
     int lineCounter = 0;
     while(!stream.atEnd()){
         ObjToken token;
@@ -65,21 +65,15 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             tempMesh.isTextureUse = true;
         }
         else if(token == ObjToken::Group) {
-            //parse group name
             QString newGroupName;
             if (!parseGroupName(lineList, newGroupName, message)) {
                 message += QString("parse groupName error line: %1").arg(lineCounter);
                 return false;
             }
-            //if group name empty -> defoult group
             if (newGroupName.isEmpty()) {
-
+                continue;
             }
-            //save old group
-            tempMesh.endGroupPolygonIndices.append(QPair<QString, int>(CurrentGroup, tempMesh.startPolygonVertexIndices.size() - 1));
-
-
-
+            tempMesh.startGroupPolygonIndices.append(QPair<QString, int>(newGroupName, tempMesh.startPolygonVertexIndices.size()));
         }
         else if(token == ObjToken::Face) {
             if(tempMesh.isTextureUse){
@@ -98,17 +92,17 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
                     return false;
                 }
                 tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
-                tempMesh.polygonVertexIndices.append(VertexIndices);
                 tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
+                tempMesh.polygonVertexIndices.append(VertexIndices);
                 tempMesh.polygonTextureIndices.append(TextureIndices);
             } else {
                 QVector<int> VertexIndices;
-                if (!checkIndicesInRange(VertexIndices, tempMesh.geometricVertices.size())) {
-                    message += QString("vertex index out of range line: %1").arg(lineCounter);
-                    return false;
-                }
                 if(!parsePolygon(lineList, VertexIndices, message)){
                     message += " line: " + QString::number(lineCounter);
+                    return false;
+                }
+                if (!checkIndicesInRange(VertexIndices, tempMesh.geometricVertices.size())) {
+                    message += QString("vertex index out of range line: %1").arg(lineCounter);
                     return false;
                 }
                 tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
@@ -116,6 +110,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             }
         }
     }
+    tempMesh.startGroupPolygonIndices.append(QPair<QString, int>("end", tempMesh.startPolygonVertexIndices.size()));
     tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
     tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
     mesh = tempMesh;
@@ -124,7 +119,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
 
 bool checkIndicesInRange(const QVector<int> &indices, int range) {
     for (QVector<int>::const_iterator it = indices.begin(); it != indices.end(); ++it) {
-        if(*it < 0 && *it > range){
+        if(*it < 0 || *it >= range){
             return false;
         }
     }

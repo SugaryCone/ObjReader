@@ -109,6 +109,47 @@ void ObjMeshTest::testReadTextStream()
     QVERIFY(isOk);
 }
 
+void ObjMeshTest::testPolygonParsing()
+{
+    QString message;
+    QStringList lineList = {"f", "1", "2", "3", "4"};
+    QVector<int> right = {0,1,2,3};
+    QVector<int> vertexIndices;
+    bool isOk = parsePolygon(lineList, vertexIndices, message);
+
+    QVERIFY(isOk);
+    QCOMPARE(vertexIndices, right);
+}
+
+void ObjMeshTest::testTexturedPolygonParsing()
+{
+    QString message;
+    QStringList lineList = {"f", "1/2", "2/3", "3/4", "4/5"};
+    QVector<int> rightV = {0,1,2,3};
+    QVector<int> rightT = {1,2,3,4};
+    QVector<int> vertexIndices;
+    QVector<int> textureIndices;
+    bool isOk = parseTexturedPolygon(lineList, vertexIndices, textureIndices, message);
+
+    QVERIFY(isOk);
+    QCOMPARE(vertexIndices, rightV);
+    QCOMPARE(textureIndices, rightT);
+}
+
+void ObjMeshTest::testVertexOutOfRange()
+{
+    QString message;
+    int range = 10;
+    QVector<int> vertexIndices = {0,1,2,3};
+    QVector<int> textureIndices = {1,10,3,4};
+    bool isOk = checkIndicesInRange(vertexIndices, range);
+    QVERIFY(isOk);
+
+    isOk = checkIndicesInRange(textureIndices, range);
+    QVERIFY(!isOk);
+
+}
+
 void ObjMeshTest::testParseToken()
 {
     QString message;

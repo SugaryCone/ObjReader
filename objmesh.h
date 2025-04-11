@@ -28,7 +28,8 @@ public:
     QVector<int> polygonTextureIndices;
     QVector<int> startPolygonVertexIndices;
     QVector<int> startPolygonTextureIndices;
-    QVector<QPair<QString, int>> endGroupPolygonIndices;
+    QString defaultGroupName = "default";
+    QVector<QPair<QString, int>> startGroupPolygonIndices;
     bool isTextureUse = false;
 };
 

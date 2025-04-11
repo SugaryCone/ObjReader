@@ -14,10 +14,6 @@ int main(int argc, char** argv)
     ObjReaderTest::ObjMeshTest tests;
     QTest::qExec(&tests);
 
-    // int* A = nullptr;
-
-    // Q_ASSERT((A != nullptr));
-
     QString testcase(R"(v 0.000000 2.000000 2.000000
                         v 0.000000 0.000000 2.000000
                         v 2.000000 0.000000 2.000000
@@ -39,10 +35,10 @@ int main(int argc, char** argv)
                         g left_cube
                         f 5 6 2 1
                         g bottom_cube
-                        f 2 6 7 3
+                        f 2 6 7 10
                         # 6 elements)");
-    QString message;
     QTextStream stream(&testcase);
+    QString message;
     ObjReader::ObjMesh mesh;
     bool f = ObjReader::read("/home/user/gitQtRepos/ObjReader/goodcase1.obj", mesh, message);
 
@@ -50,11 +46,20 @@ int main(int argc, char** argv)
     if(!f)
         qDebug() << message;
     cout << mesh.geometricVertices.size() << " " << mesh.polygonVertexIndices.size() << " " << Qt::endl;
-
-
-    // for (QVector<int>::const_iterator it = mesh.polygonVertexIndices.begin(); it != mesh.polygonVertexIndices.end(); ++it) {
-    //     cout << *it << Qt::endl;
-    // }
+    cout << QString("group count %1 ").arg(mesh.startGroupPolygonIndices.size()-1) << Qt::endl;
+    cout << "geometricVertices" << Qt::endl;
+    for (auto it = mesh.geometricVertices.begin(); it != mesh.geometricVertices.end(); ++it) {
+        cout << QString("%1 %2 %3").arg(it->x()).arg(it->y()).arg(it->z()) << Qt::endl;
+    }
+    cout << "polygonVertexIndices" << Qt::endl;
+    for (auto it = mesh.polygonVertexIndices.begin(); it != mesh.polygonVertexIndices.end(); ++it) {
+        cout << *it << " ";
+    }
+    cout << Qt::endl;
+    cout << "polygonVertexIndices" << Qt::endl;
+    for (auto it = mesh.startGroupPolygonIndices.begin(); it != mesh.startGroupPolygonIndices.end(); ++it) {
+        cout << QString("%1 %2").arg(it->first).arg(it->second) << Qt::endl;
+    }
 }
 
 
