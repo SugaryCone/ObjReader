@@ -16,6 +16,7 @@ private slots:
     void testParseCorrectTexture();
     void testParseIncorrectTexture();
     void testReadTextStream();
+    //void testReadTextStreamWithGroup();
     void testPolygonParsing();
     void testTexturedPolygonParsing();
     void testVertexOutOfRange();

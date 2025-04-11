@@ -35,12 +35,13 @@ int main(int argc, char** argv)
                         g left_cube
                         f 5 6 2 1
                         g bottom_cube
-                        f 2 6 7 10
+                        f 2 6 7 1
                         # 6 elements)");
     QTextStream stream(&testcase);
     QString message;
     ObjReader::ObjMesh mesh;
-    bool f = ObjReader::read("/home/user/gitQtRepos/ObjReader/goodcase1.obj", mesh, message);
+
+    bool f = ObjReader::read(stream, mesh, message);
 
     cout << "result: " << f << " " << message << " " <<Qt::endl;
     if(!f)
@@ -56,7 +57,7 @@ int main(int argc, char** argv)
         cout << *it << " ";
     }
     cout << Qt::endl;
-    cout << "polygonVertexIndices" << Qt::endl;
+    cout << "startGroupPolygonIndices" << Qt::endl;
     for (auto it = mesh.startGroupPolygonIndices.begin(); it != mesh.startGroupPolygonIndices.end(); ++it) {
         cout << QString("%1 %2").arg(it->first).arg(it->second) << Qt::endl;
     }

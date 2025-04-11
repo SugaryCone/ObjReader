@@ -92,7 +92,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
                     return false;
                 }
                 tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
-                tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
+                //tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
                 tempMesh.polygonVertexIndices.append(VertexIndices);
                 tempMesh.polygonTextureIndices.append(TextureIndices);
             } else {
@@ -112,7 +112,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
     }
     tempMesh.startGroupPolygonIndices.append(QPair<QString, int>("end", tempMesh.startPolygonVertexIndices.size()));
     tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
-    tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
+    //tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
     mesh = tempMesh;
     return true;
 }
@@ -233,7 +233,10 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QStr
     for (int blockIndex = 0; blockIndex < lineList.size() - 1; ++blockIndex) {
         int paramVertex = lineList[blockIndex + 1].toInt(&parseVertexFlag);
         if(!parseVertexFlag) {
-            message += QString("invalid parametrs in block %1").arg(lineList[blockIndex+1]);
+            if(lineList[blockIndex + 1].split('/').size() == 2)
+                message += QString("no textured coords %1").arg(lineList[blockIndex+1]);
+            else
+                message += QString("invalid parametrs in block %1").arg(lineList[blockIndex+1]);
             return false;
         }
         tempVertexIndices.append(paramVertex - 1);

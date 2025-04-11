@@ -27,7 +27,7 @@ public:
     QVector<int> polygonVertexIndices;
     QVector<int> polygonTextureIndices;
     QVector<int> startPolygonVertexIndices;
-    QVector<int> startPolygonTextureIndices;
+    //QVector<int> startPolygonTextureIndices;
     QString defaultGroupName = "default";
     QVector<QPair<QString, int>> startGroupPolygonIndices;
     bool isTextureUse = false;
@@ -41,7 +41,6 @@ bool read(
     QTextStream &stream,
     ObjMesh &mesh,
     QString &message);
-
 bool openfile(QFile &file, QString &message);
 bool parseTokenFromLine(
     const QStringList &lineList,
