@@ -83,25 +83,30 @@ void ObjMeshTest::testReadTextStream()
     ObjReader::ObjMesh mesh;
     bool isOk = read(stream, mesh, message);
     QVERIFY(isOk);
-    stream.flush();
+
 
     testcase = "v 1 1 1\nvt 1 3 1";
     stream.setString(&testcase);
     isOk = read(stream, mesh, message);
     QVERIFY(isOk);
-    stream.flush();
+
 
     testcase = "v 1 1 s\nvt 1 3";
     stream.setString(&testcase);
     isOk = read(stream, mesh, message);
     QVERIFY(!isOk);
-    stream.flush();
+
 
     testcase = "v 1 1 1 1\nvt 1 3 1 1";
     stream.setString(&testcase);
     isOk = read(stream, mesh, message);
     QVERIFY(isOk);
-    stream.flush();
+
+
+    testcase = "v 1 1 1 1\nvt 1 3 1 1\n# test comm";
+    stream.setString(&testcase);
+    isOk = read(stream, mesh, message);
+    QVERIFY(isOk);
 }
 
 void ObjMeshTest::testParseToken()

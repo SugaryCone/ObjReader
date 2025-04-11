@@ -2,7 +2,8 @@
 
 namespace ObjReader {
 
-bool read(QString filename, ObjMesh &mesh, QString &message) {
+bool read(QString filename, ObjMesh &mesh, QString &message)
+{
     QString errMessage = "Error:";
     QFile objFile(filename);
     if(openfile(objFile, errMessage)){
@@ -19,42 +20,66 @@ bool read(QString filename, ObjMesh &mesh, QString &message) {
     return false;
 }
 
-bool read(QTextStream &stream, ObjMesh &mesh, QString &message) {
+bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
+{
+    ObjMesh tempMesh;
     int lineCounter = 0;
     while(!stream.atEnd()){
         ObjToken token;
-        lineCounter++;
+        ++lineCounter;
         QString line = stream.readLine();
         QStringList lineList = line.split(' ', Qt::SkipEmptyParts);
         if(lineList.isEmpty())
             continue;
-
         if(!parseTokenFromLine(lineList, token, message)) {
             message += " line: " + QString::number(lineCounter);
             return false;
         }
-
-        if(token == ObjToken::Vertex) {
+        if(token == ObjToken::Comment)
+            continue;
+        else if(token == ObjToken::Vertex) {
             QVector3D vertex;
             if(!parseVertexFromLineBody(lineList, vertex, message)){
                 message += " line: " + QString::number(lineCounter);
                 return false;
             }
-            mesh.geometricVertices.append(vertex);
+            tempMesh.geometricVertices.append(vertex);
         }
-        if(token == ObjToken::Texture) {
+        else if(token == ObjToken::Texture) {
             QVector2D coord;
             if(!parseTextureFromLineBody(lineList, coord, message)){
                 message += " line: " + QString::number(lineCounter);
                 return false;
             }
-            mesh.textureCoords.append(coord);
+            tempMesh.textureCoords.append(coord);
+            tempMesh.isTextureUse = true;
+        }
+        else if(token == ObjToken::Face) {
+            if(tempMesh.isTextureUse){
+                QVector<int> VertexIndices;
+                QVector<int> TextureIndices;
+                if(!parseTexturedPolygon(lineList, VertexIndices, TextureIndices, message)) {
+                    message += " line: " + QString::number(lineCounter);
+                    return false;
+                }
+                tempMesh.polygonVertexIndices.append(VertexIndices);
+                tempMesh.polygonTextureIndices.append(TextureIndices);
+            } else {
+                QVector<int> VertexIndices;
+                if(!parsePolygon(lineList, VertexIndices, message)){
+                    message += " line: " + QString::number(lineCounter);
+                    return false;
+                }
+                tempMesh.polygonVertexIndices.append(VertexIndices);
+            }
         }
     }
+    mesh = tempMesh;
     return true;
 }
 
-bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &message){
+bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &message)
+{
     QString head = lineList[0];
     if(head == "v")
         token = ObjToken::Vertex;
@@ -64,26 +89,30 @@ bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &m
         token = ObjToken::Face;
     else if(head == "g")
         token = ObjToken::Group;
+    else if(head == "#")
+        token = ObjToken::Comment;
     else {
-        message += QString("NUnexpected token %1").arg(head);
+        message += QString("Unexpected token %1").arg(head);
         token = ObjToken::Unknown;
         return false;
     }
     return true;
 }
 
-bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message) {
-    bool parseFlag = false;
+bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message)
+{
+    Q_ASSERT(!lineList.empty());
     if(lineList.size() < 4) {
         message += QString("Not enough parametrs %1").arg(lineList.size());
         return false;
     }
-    for(int i = 0; i < 3; i++){
-        float param = lineList[i + 1].toFloat(&parseFlag);
+    for(int blockIndex = 0; blockIndex < 3; ++blockIndex) {
+        bool parseFlag = false;
+        float param = lineList[blockIndex + 1].toFloat(&parseFlag);
         if(parseFlag)
-            vertex[i] = param;
+            vertex[blockIndex] = param;
         else {
-            message += QString("invalid parametrs %1").arg(lineList[i+1]);
+            message += QString("invalid parametrs %1").arg(lineList[blockIndex+1]);
             return false;
         }
     }
@@ -91,24 +120,26 @@ bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QSt
 }
 
 bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QString &message) {
-    bool parseFlag = false;
+    Q_ASSERT(!lineList.empty());
     if(lineList.size() < 3) {
         message += QString("Not enough parametrs %1").arg(lineList.size());
         return false;
     }
-    for(int i = 0; i < 2; i++){
-        float param = lineList[i+1].toFloat(&parseFlag);
+    for(int blockIndex = 0; blockIndex < 2; ++blockIndex){
+        bool parseFlag = false;
+        float param = lineList[blockIndex+1].toFloat(&parseFlag);
         if(parseFlag)
-            coord[i] = param;
-        else{
-            message += QString("invalid parametrs %1").arg(lineList[i+1]);
+            coord[blockIndex] = param;
+        else {
+            message += QString("invalid parametrs %1").arg(lineList[blockIndex+1]);
             return false;
         }
     }
     return true;
 }
 
-bool openfile(QFile &file, QString &message){
+bool openfile(QFile &file, QString &message)
+{
     if(file.open(QIODevice::ReadOnly)){
         return true;
     }
@@ -116,9 +147,59 @@ bool openfile(QFile &file, QString &message){
     return false;
 }
 
-bool parsePolygonFromLineBody(const QStringList &lineList, QVector<int> &polygon, QVector<int> &texture, QString &message)
+bool parseTexturedPolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVector<int> &TextureIndices, QString &message )
 {
+    Q_ASSERT(!lineList.empty());
+    QVector<int> tempVertexIndices(3);
+    QVector<int> tempTextureIndices(3);
+    bool parseVertexFlag = false;
+    bool parseTextureFlag = false;
+    if(lineList.size() < 4) {
+        message += QString("Not enough parametrs %1").arg(lineList.size());
+        return false;
+    }
+    for(int blockIndex = 0; blockIndex < 3; ++blockIndex) {
+        QString blockString = lineList[blockIndex+1];
+        QStringList blockParams = blockString.split('/', Qt::SkipEmptyParts);
+        if(blockParams.size() < 2){
+            message += QString("Not enough parametrs in block %1").arg(blockString);
+            return false;
+        }
+        int paramVertex = blockParams[0].toInt(&parseVertexFlag);
+        int paramTexture = blockParams[1].toInt(&parseTextureFlag);
+        if(parseVertexFlag && parseTextureFlag) {
+            tempVertexIndices[blockIndex] = paramVertex - 1;
+            tempTextureIndices[blockIndex] = paramTexture - 1;
+        } else {
+            message += QString("invalid parametrs in block %1").arg(blockString);
+            return false;
+        }
 
+    }
+    VertexIndices = tempVertexIndices;
+    TextureIndices = tempTextureIndices;
+    return true;
 }
+
+bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QString &message)
+{
+    QVector<int> tempVertexIndices(3);
+    bool parseVertexFlag = false;
+    if (lineList.size() < 4) {
+        message += QString("Not enough parametrs %1").arg(lineList.size());
+        return false;
+    }
+    for (int blockIndex = 0; blockIndex < 3; ++blockIndex) {
+        int paramVertex = lineList[blockIndex+1].toInt(&parseVertexFlag);
+        if(!parseVertexFlag) {
+            message += QString("invalid parametrs in block %1").arg(lineList[blockIndex+1]);
+            return false;
+        }
+        tempVertexIndices[blockIndex] = paramVertex - 1;
+    }
+    VertexIndices = tempVertexIndices;
+    return true;
+}
+
 
 }

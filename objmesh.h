@@ -16,6 +16,7 @@ enum class ObjToken
     Texture,
     Face,
     Group,
+    Comment,
     Unknown
 };
 
@@ -27,8 +28,8 @@ public:
     QVector<QVector2D> textureCoords;
     QVector<int> polygonVertexIndices;
     QVector<int> polygonTextureIndices;
-    bool isTextureUse = false;
 
+    bool isTextureUse = false;
 };
 
 bool read(QString filename, ObjMesh &mesh, QString &message);
@@ -37,7 +38,16 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message);
 bool openfile(QFile &file, QString &message);
 bool parseTokenFromLine(const QStringList &lineList, ObjToken &Token, QString &message);
 bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QString &message);
-bool parsePolygonFromLineBody(const QStringList &lineList, QVector<int> &polygon, QVector<int> &texture, QString &message);
+bool parsePolygon(
+    const QStringList &lineList,
+    QVector<int> &VertexIndices,
+    QString &message);
+bool parseTexturedPolygon(
+    const QStringList &lineList,
+    QVector<int> &VertexIndices,
+    QVector<int> &TextureIndices,
+    QString &message);
+bool checkIndicesInRange(const QVector<int> &indices, int range);
 bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QString &message);
 
 }
