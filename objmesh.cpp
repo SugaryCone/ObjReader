@@ -87,13 +87,11 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
                     message += QString("vertex index out of range line: %1").arg(lineCounter);
                     return false;
                 }
-                qDebug() << tempMesh.polygonTextureIndices.size();
                 if (!checkIndicesInRange(TextureIndices, tempMesh.textureCoords.size())) {
                     message += QString("texture index out of range line: %1").arg(lineCounter);
                     return false;
                 }
                 tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
-                //tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
                 tempMesh.polygonVertexIndices.append(VertexIndices);
                 tempMesh.polygonTextureIndices.append(TextureIndices);
             } else {
@@ -113,7 +111,6 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
     }
     tempMesh.startGroupPolygonIndices.append(QPair<QString, int>("end", tempMesh.startPolygonVertexIndices.size()));
     tempMesh.startPolygonVertexIndices.append(tempMesh.polygonVertexIndices.size());
-    //tempMesh.startPolygonTextureIndices.append(tempMesh.polygonTextureIndices.size());
     mesh = tempMesh;
     return true;
 }
@@ -140,6 +137,8 @@ bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &m
         token = ObjToken::Group;
     else if(head == "#")
         token = ObjToken::Comment;
+    else if(unrealizedToken.contains(head))
+        token = ObjToken::Unrealized;
     else {
         message += QString("Unexpected token %1").arg(head);
         token = ObjToken::Unknown;

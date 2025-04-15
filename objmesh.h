@@ -16,6 +16,7 @@ enum class ObjToken
     Face,
     Group,
     Comment,
+    Unrealized,
     Unknown
 };
 
@@ -27,12 +28,17 @@ public:
     QVector<int> polygonVertexIndices;
     QVector<int> polygonTextureIndices;
     QVector<int> startPolygonVertexIndices;
-    //QVector<int> startPolygonTextureIndices;
     QString defaultGroupName = "default";
     QVector<QPair<QString, int>> startGroupPolygonIndices;
     bool isTextureUse = false;
 };
 
+const QStringList unrealizedToken = {
+    "mtllib",
+    "usemtl",
+    "s", "curv", "surf",
+    "vn", "vp", "l", "o",
+    "#pivot"};
 bool read(
     QString filename,
     ObjMesh &mesh,

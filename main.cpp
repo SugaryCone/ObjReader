@@ -42,13 +42,16 @@ v 0 0 0
 v 0 0 0
 v 0 0 0
 vt 1 1
+vn
 f 1/1 2/1 3/1
                         )");
     QTextStream stream(&testcase);
     QString message;
     ObjReader::ObjMesh mesh;
 
-    bool f = ObjReader::read(stream, mesh, message);
+    QString filename = "/home/user/Downloads/ObjTortureV1/ObjTorture/rapidobj/mario.obj";
+
+    bool f = ObjReader::read(filename, mesh, message);
 
     cout << "result: " << f << " " << message << " " <<Qt::endl;
     if(!f)
