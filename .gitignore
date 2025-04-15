@@ -57,10 +57,4 @@ compile_commands.json
 
 *_qmlcache.qrc
 # .obj test files
-*.obj
-*.OBj
-*.Obj
-*.OBJ
-*.OBJ
-/ObjTorture/wikipedia/mesh.OBJ
 /build/

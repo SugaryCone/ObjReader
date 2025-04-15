@@ -11,13 +11,14 @@ class ObjMeshTest: public QObject
 private slots:
     void testParseToken();
     void testParseUnexpectedToken();
-    void testParseCorrectVertex();
     void testParseIncorrectVertex();
     void testParseCorrectTexture();
     void testParseIncorrectTexture();
     void testParsePolygonBeforeVertex();
     void testReadTextStream();
-    void testReadTextStreamWithGroup();
+
+
+    void testFileParseWithGroup();
     void testPolygonParsing();
     void testTexturedPolygonParsing();
     void testPolygonWithNormalParsing();
@@ -29,6 +30,9 @@ private slots:
     void testFileParseFromRapidMario();
     void testFileParseFromWikiIlligalSpaces();
     void testFileParseFromWikiInfNan();
+
+    void testParseVertex_data();
+    void testParseVertex();
 };
 
 }

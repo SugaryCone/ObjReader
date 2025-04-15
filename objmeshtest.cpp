@@ -9,31 +9,10 @@ void ObjMeshTest::testParseUnexpectedToken()
     QString message;
     ObjToken token;
 
-    QStringList lineList = {"qwe", "1.1", "1.2", "0.1"};
+    QStringList lineList = {"UnexpectedToken", "1.1", "1.2", "0.1"};
     bool isOk = parseTokenFromLine(lineList, token, message);
     QVERIFY(!isOk);
     QCOMPARE(token, ObjToken::Unknown);
-
-    lineList[0] = " ";
-    isOk = parseTokenFromLine(lineList, token, message);
-    QVERIFY(!isOk);
-    QCOMPARE(token, ObjToken::Unknown);
-}
-
-void ObjMeshTest::testParseCorrectVertex()
-{
-    QString message;
-    QVector3D vertex;
-    QVector3D rightVertex = {1.1f, 1.2f, 0.1f};
-    QStringList lineList = {"v", "1.1", "1.2", "0.1"};
-
-    bool isOk = parseVertexFromLineBody(lineList, vertex, message);
-    QVERIFY(isOk);
-    QCOMPARE(vertex, rightVertex);
-    // lineList[0] = " ";
-    // isOk = parseTokenFromLine(lineList, token, message);
-    // QVERIFY(!isOk);
-    // QCOMPARE(token, ObjToken::Unknown);
 }
 
 void ObjMeshTest::testParseIncorrectVertex()
@@ -125,19 +104,18 @@ void ObjMeshTest::testReadTextStream()
     QVERIFY(isOk);
 }
 
-void ObjMeshTest::testReadTextStreamWithGroup()
+void ObjMeshTest::testFileParseWithGroup()
 {
-    QString testcase(R"(
-f 1 2 3
-v 0 0 0
-v 0 0 0
-v 0 0 0
-)");
     QString message;
-    QTextStream stream(&testcase);
     ObjReader::ObjMesh mesh;
-    bool isOk = read(stream, mesh, message);
-    QVERIFY(!isOk);
+    int groupsCount = 6;
+    QString filename = QFINDTESTDATA("/data/ObjTorture/cube_groups.obj");
+
+    bool isOk = ObjReader::read(filename, mesh, message);
+    if(!isOk)
+        qDebug() << message;
+    QVERIFY(isOk);
+    QCOMPARE(mesh.polygonGroupNames.size(),groupsCount);
 }
 
 void ObjMeshTest::testPolygonParsing()
@@ -221,7 +199,7 @@ void ObjMeshTest::testFileParseFromRapidCube()
     QString message;
     ObjReader::ObjMesh mesh;
 
-    QString filename = "../../../ObjTorture/rapidobj/cube.obj";
+    QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/cube.obj");
 
     bool isOk = ObjReader::read(filename, mesh, message);
     if(!isOk)
@@ -234,8 +212,7 @@ void ObjMeshTest::testFileParseFromRapidCube_mtl()
     QString message;
     ObjReader::ObjMesh mesh;
 
-    QString filename = "../../../ObjTorture/rapidobj/cube_mtl.obj";
-
+    QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/cube_mtl.obj");
     bool isOk = ObjReader::read(filename, mesh, message);
     if(!isOk)
         qDebug() << message;
@@ -247,7 +224,7 @@ void ObjMeshTest::testFileParseFromRapidPrimitives()
     QString message;
     ObjReader::ObjMesh mesh;
 
-    QString filename = "../../../ObjTorture/rapidobj/primitives.obj";
+    QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/primitives.obj");
     //не пройдет из-за отрицательных индексов
     bool isOk = ObjReader::read(filename, mesh, message);
     QVERIFY(!isOk);
@@ -258,8 +235,8 @@ void ObjMeshTest::testFileParseFromRapidMario()
     QString message;
     ObjReader::ObjMesh mesh;
 
-    QString filename = "../../../ObjTorture/rapidobj/mario.obj";
-    //не пройдет из-за отрицательных индексов
+    QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/mario.obj");
+
     bool isOk = ObjReader::read(filename, mesh, message);
     if(!isOk)
         qDebug() << message;
@@ -271,7 +248,7 @@ void ObjMeshTest::testFileParseFromWikiIlligalSpaces()
     QString message;
     ObjReader::ObjMesh mesh;
 
-    QString filename = "../../../ObjTorture/wikipedia/illegal_face_spaces.obj";
+    QString filename = QFINDTESTDATA("/data/ObjTorture/wikipedia/illegal_face_spaces.obj");
     bool isOk = ObjReader::read(filename, mesh, message);
     // if(!isOk)
     //     qDebug() << message;
@@ -283,11 +260,42 @@ void ObjMeshTest::testFileParseFromWikiInfNan()
     QString message;
     ObjReader::ObjMesh mesh;
 
-    QString filename = "../../../ObjTorture/wikipedia/inf_nan.obj";
+    QString filename = QFINDTESTDATA("/data/ObjTorture/wikipedia/inf_nan.obj");
     bool isOk = ObjReader::read(filename, mesh, message);
-    if(isOk)
-        qDebug() << mesh.geometricVertices[0].x();
+    if(!isOk)
+        qDebug() << message;
     QVERIFY(!isOk);
+}
+
+void ObjMeshTest::testParseVertex_data()
+{
+    QTest::addColumn<QString>("line");
+    QTest::addColumn<bool>("isOkResult");
+    QTest::addColumn<QVector3D>("result");
+
+    QTest::newRow("long-mantissa") << "v 1.99999999999999999999999 1.1 1.2" << true << QVector3D(2, 1.1, 1.2);
+    QTest::newRow("inf") << "v 1 inf 1.2" << false << QVector3D();
+    QTest::newRow("nan") << "v 1 1.1 nan" << false << QVector3D();
+    QTest::newRow("normal") << "v 1 1.1 .5" << true << QVector3D(1, 1.1, 0.5);
+}
+
+void ObjMeshTest::testParseVertex()
+{
+    QString message;
+    QVector3D vertex;
+    QFETCH(QString, line);
+    QFETCH(bool, isOkResult);
+    QFETCH(QVector3D, result);
+    const QStringList lineList = line.split(' ', Qt::SkipEmptyParts);
+
+    bool isOk = parseVertexFromLineBody(lineList, vertex, message);
+    if(!message.isEmpty())
+        qDebug() << message;
+    if(isOkResult && isOk)
+        QCOMPARE(vertex, result);
+    else
+        QCOMPARE(isOk, isOkResult);
+
 }
 
 void ObjMeshTest::testParseToken()

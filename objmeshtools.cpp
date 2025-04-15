@@ -77,7 +77,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             if (newGroupName.isEmpty()) {
                 continue;
             }
-            resultMesh.polyonGroupNames.append(newGroupName);
+            resultMesh.polygonGroupNames.append(newGroupName);
             ++currentGroupIndex;
         }
         else if(token == ObjToken::Face) {
@@ -154,7 +154,7 @@ bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QSt
     for (int blockIndex = 0; blockIndex < 3; ++blockIndex) {
         bool parseFlag = false;
         float param = lineList[blockIndex + 1].toFloat(&parseFlag);
-        if(parseFlag && param != NAN && param != INFINITY)
+        if(parseFlag && (param == param && param != INFINITY))
             vertex[blockIndex] = param;
         else {
             message += QString("invalid parametrs %1").arg(lineList[blockIndex + 1]);

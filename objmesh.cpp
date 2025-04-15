@@ -2,9 +2,9 @@
 
 namespace ObjReader {
 
-bool ObjMesh::hasUv()
+bool ObjMesh::hasUv() const
 {
-    return !this->textureVertices.empty();
+    return !textureVertices.empty();
 }
 
 }

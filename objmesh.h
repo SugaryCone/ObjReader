@@ -17,11 +17,9 @@ public:
     QVector<int> polygonVertexIndices;
     QVector<int> polygonTextureVertexIndices;
     QVector<int> startPolygonVertexIndices;
-    QString defaultGroupName = "default";
-    QVector<QPair<QString, int>> startGroupPolygonIndices;
     QVector<int> polygonGroupIndex;
-    QVector<QString> polyonGroupNames;
-    bool hasUv();
+    QVector<QString> polygonGroupNames;
+    bool hasUv() const;
 };
 
 }
