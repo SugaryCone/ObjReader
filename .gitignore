@@ -54,3 +54,8 @@ compile_commands.json
 *_qmlcache.qrc
 # .obj test files
 *.obj
+*.OBj
+*.Obj
+*.OBJ
+
+/build
