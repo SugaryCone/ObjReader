@@ -87,7 +87,8 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
                     message += QString("vertex index out of range line: %1").arg(lineCounter);
                     return false;
                 }
-                if (!checkIndicesInRange(TextureIndices, tempMesh.polygonTextureIndices.size())) {
+                qDebug() << tempMesh.polygonTextureIndices.size();
+                if (!checkIndicesInRange(TextureIndices, tempMesh.textureCoords.size())) {
                     message += QString("texture index out of range line: %1").arg(lineCounter);
                     return false;
                 }
