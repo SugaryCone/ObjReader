@@ -15,10 +15,13 @@ private slots:
     void testParseIncorrectVertex();
     void testParseCorrectTexture();
     void testParseIncorrectTexture();
+    void testParsePolygonBeforeVertex();
     void testReadTextStream();
-    //void testReadTextStreamWithGroup();
+    void testReadTextStreamWithGroup();
     void testPolygonParsing();
     void testTexturedPolygonParsing();
+    void testPolygonWithNormalParsing();
+    void testTexturedPolygonWithNormalParsing();
     void testVertexOutOfRange();
 };
 

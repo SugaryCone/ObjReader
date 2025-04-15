@@ -41,17 +41,16 @@ int main(int argc, char** argv)
 v 0 0 0
 v 0 0 0
 v 0 0 0
-vt 1 1
-vn
-f 1/1 2/1 3/1
-                        )");
+# vt 1 1
+vn 1 1 1
+f 1//2 2//2 3//2)");
     QTextStream stream(&testcase);
     QString message;
     ObjReader::ObjMesh mesh;
 
     QString filename = "/home/user/Downloads/ObjTortureV1/ObjTorture/rapidobj/mario.obj";
 
-    bool f = ObjReader::read(filename, mesh, message);
+    bool f = ObjReader::read(stream, mesh, message);
 
     cout << "result: " << f << " " << message << " " <<Qt::endl;
     if(!f)
@@ -62,8 +61,17 @@ f 1/1 2/1 3/1
     for (auto it = mesh.geometricVertices.begin(); it != mesh.geometricVertices.end(); ++it) {
         cout << QString("%1 %2 %3").arg(it->x()).arg(it->y()).arg(it->z()) << Qt::endl;
     }
+    cout << "textureVertices" << Qt::endl;
+    for (auto it = mesh.textureVertices.begin(); it != mesh.textureVertices.end(); ++it) {
+        cout << QString("%1 %2").arg(it->x()).arg(it->y()) << Qt::endl;
+    }
     cout << "polygonVertexIndices" << Qt::endl;
     for (auto it = mesh.polygonVertexIndices.begin(); it != mesh.polygonVertexIndices.end(); ++it) {
+        cout << *it << " ";
+    }
+    cout << Qt::endl;
+    cout << "polygonTextureVertexIndices" << Qt::endl;
+    for (auto it = mesh.polygonTextureVertexIndices.begin(); it != mesh.polygonTextureVertexIndices.end(); ++it) {
         cout << *it << " ";
     }
     cout << Qt::endl;

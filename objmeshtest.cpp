@@ -75,6 +75,21 @@ void ObjMeshTest::testParseIncorrectTexture()
     QVERIFY(!isOk);
 }
 
+void ObjMeshTest::testParsePolygonBeforeVertex()
+{
+    QString testcase(R"(
+f 1 2 3
+v 0 0 0
+v 0 0 0
+v 0 0 0
+)");
+    QString message;
+    QTextStream stream(&testcase);
+    ObjReader::ObjMesh mesh;
+    bool isOk = read(stream, mesh, message);
+    QVERIFY(!isOk);
+}
+
 void ObjMeshTest::testReadTextStream()
 {
     QString testcase("v 1 1 1\nvt 1 3");
@@ -109,13 +124,30 @@ void ObjMeshTest::testReadTextStream()
     QVERIFY(isOk);
 }
 
+void ObjMeshTest::testReadTextStreamWithGroup()
+{
+    QString testcase(R"(
+f 1 2 3
+v 0 0 0
+v 0 0 0
+v 0 0 0
+)");
+    QString message;
+    QTextStream stream(&testcase);
+    ObjReader::ObjMesh mesh;
+    bool isOk = read(stream, mesh, message);
+    QVERIFY(!isOk);
+}
+
 void ObjMeshTest::testPolygonParsing()
 {
     QString message;
     QStringList lineList = {"f", "1", "2", "3", "4"};
     QVector<int> right = {0,1,2,3};
     QVector<int> vertexIndices;
-    bool isOk = parsePolygon(lineList, vertexIndices, message);
+    QVector<int> textureIndices;
+    bool isTextureUse = false;
+    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
 
     QVERIFY(isOk);
     QCOMPARE(vertexIndices, right);
@@ -129,7 +161,40 @@ void ObjMeshTest::testTexturedPolygonParsing()
     QVector<int> rightT = {1,2,3,4};
     QVector<int> vertexIndices;
     QVector<int> textureIndices;
-    bool isOk = parseTexturedPolygon(lineList, vertexIndices, textureIndices, message);
+    bool isTextureUse = true;
+    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
+
+    QVERIFY(isOk);
+    QCOMPARE(vertexIndices, rightV);
+    QCOMPARE(textureIndices, rightT);
+}
+
+void ObjMeshTest::testPolygonWithNormalParsing()
+{
+    QString message;
+    QStringList lineList = {"f", "1//2", "2//3", "3//4", "4//5"};
+    QVector<int> rightV = {0,1,2,3};
+    //QVector<int> rightT = {1,2,3,4};
+    QVector<int> vertexIndices;
+    QVector<int> textureIndices;
+    bool isTextureUse = false;
+    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
+
+    QVERIFY(isOk);
+    QCOMPARE(vertexIndices, rightV);
+    //QCOMPARE(textureIndices, rightT);
+}
+
+void ObjMeshTest::testTexturedPolygonWithNormalParsing()
+{
+    QString message;
+    QStringList lineList = {"f", "1/2/3", "2/3/4", "3/4/5", "4/5/6"};
+    QVector<int> rightV = {0,1,2,3};
+    QVector<int> rightT = {1,2,3,4};
+    QVector<int> vertexIndices;
+    QVector<int> textureIndices;
+    bool isTextureUse = true;
+    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
 
     QVERIFY(isOk);
     QCOMPARE(vertexIndices, rightV);
