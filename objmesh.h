@@ -30,6 +30,8 @@ public:
     QVector<int> startPolygonVertexIndices;
     QString defaultGroupName = "default";
     QVector<QPair<QString, int>> startGroupPolygonIndices;
+    QVector<int> polygonGroupIndex;
+    QVector<QString> polyonGroupNames;
     //! REVIEW: method bool hasUv();
     bool hasUv();
 };
@@ -38,8 +40,7 @@ const QStringList notImplementedTokens = {
     "mtllib",
     "usemtl",
     "s", "curv", "surf",
-    "vn", "vp", "l", "o",
-    "#pivot"
+    "vn", "vp", "l", "o"
 };
 
 bool read(
@@ -69,12 +70,6 @@ bool parsePolygon(
     QVector<int> &VertexIndices,
     QVector<int> &TextureIndices,
     bool isTextureUse,
-    QString &message);
-
-bool parseTexturedPolygon(
-    const QStringList &lineList,
-    QVector<int> &VertexIndices,
-    QVector<int> &TextureIndices,
     QString &message);
 
 bool parseTextureFromLineBody(

@@ -23,6 +23,10 @@ private slots:
     void testPolygonWithNormalParsing();
     void testTexturedPolygonWithNormalParsing();
     void testVertexOutOfRange();
+    void testFileParseFromRapidCube();
+    void testFileParseFromRapidCube_mtl();
+    void testFileParseFromRapidPrimitives();
+    void testFileParseFromRapidMario();
 };
 
 }

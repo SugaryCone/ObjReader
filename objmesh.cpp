@@ -38,8 +38,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
 {
     //! REVIEW: отдельно поля, а потом отдавать в конструктор
     ObjMesh resultMesh;
-    resultMesh.startGroupPolygonIndices.append(QPair<QString, int>(resultMesh.defaultGroupName, 0));
-
+    int currentGroupIndex = -1;
     int lineCounter = 0;
     while(!stream.atEnd()){
         ObjToken token;
@@ -54,7 +53,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             message += " line: " + QString::number(lineCounter);
             return false;
         }
-        if(token == ObjToken::Comment)
+        if(token == ObjToken::Comment)//add comments #p
             continue;
         else if(token == ObjToken::Vertex) {
             QVector3D vertex;
@@ -80,7 +79,8 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             if (newGroupName.isEmpty()) {
                 continue;
             }
-            resultMesh.startGroupPolygonIndices.append(QPair<QString, int>(newGroupName, resultMesh.startPolygonVertexIndices.size()));
+            resultMesh.polyonGroupNames.append(newGroupName);
+            ++currentGroupIndex;
         }
         else if(token == ObjToken::Face) {
 
@@ -101,12 +101,14 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             resultMesh.startPolygonVertexIndices.append(resultMesh.polygonVertexIndices.size());
             resultMesh.polygonVertexIndices.append(VertexIndices);
             resultMesh.polygonTextureVertexIndices.append(TextureIndices);
+            resultMesh.polygonGroupIndex.append(currentGroupIndex);
         }
     }
-    // polygonGroupIndex = {-1, 2, 0, -1}
-    // polyonGroupNames
-    resultMesh.startGroupPolygonIndices.append(QPair<QString, int>("end", resultMesh.startPolygonVertexIndices.size()));
     resultMesh.startPolygonVertexIndices.append(resultMesh.polygonVertexIndices.size());
+    if(resultMesh.hasUv() && resultMesh.polygonVertexIndices.size() != resultMesh.polygonTextureVertexIndices.size()){
+        message += " mesh has Uv, but not used everywhere";
+        return false;
+    }
     mesh = resultMesh;
     return true;
 }
@@ -122,7 +124,8 @@ bool checkIndicesInRange(const QVector<int> &indices, int range) {
 
 bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &message)
 {
-    QString head = lineList[0];
+    Q_ASSERT(!lineList.empty());
+    const QString head = lineList[0];
     if(head == "v")
         token = ObjToken::Vertex;
     else if(head == "vt")
@@ -131,7 +134,7 @@ bool parseTokenFromLine(const QStringList &lineList, ObjToken &token, QString &m
         token = ObjToken::Face;
     else if(head == "g")
         token = ObjToken::Group;
-    else if(head == "#")
+    else if(head[0] == "#")
         token = ObjToken::Comment;
     else if(notImplementedTokens.contains(head))
         token = ObjToken::NotImplemented;
@@ -180,40 +183,6 @@ bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QSt
             return false;
         }
     }
-    return true;
-}
-
-bool parseTexturedPolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVector<int> &TextureIndices, QString &message )
-{
-    Q_ASSERT(!lineList.empty());
-    QVector<int> tempVertexIndices;
-    QVector<int> tempTextureIndices;
-    bool parseVertexFlag = false;
-    bool parseTextureFlag = false;
-    if (lineList.size() < 4) {
-        message += QString("Not enough parametrs %1").arg(lineList.size());
-        return false;
-    }
-    for(int blockIndex = 0; blockIndex < lineList.size() - 1; ++blockIndex) {
-        QString blockString = lineList[blockIndex+1];
-        QStringList blockParams = blockString.split('/', Qt::SkipEmptyParts);
-        if(blockParams.size() < 2){
-            message += QString("Not enough parametrs in block %1").arg(blockString);
-            return false;
-        }
-        int paramVertex = blockParams[0].toInt(&parseVertexFlag);
-        int paramTexture = blockParams[1].toInt(&parseTextureFlag);
-        if (parseVertexFlag && parseTextureFlag) {
-            tempVertexIndices.append(paramVertex - 1);
-            tempTextureIndices.append(paramTexture - 1);
-        } else {
-            message += QString("invalid parametrs in block %1").arg(blockString);
-            return false;
-        }
-
-    }
-    VertexIndices = tempVertexIndices;
-    TextureIndices = tempTextureIndices;
     return true;
 }
 

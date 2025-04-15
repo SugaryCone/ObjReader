@@ -215,6 +215,56 @@ void ObjMeshTest::testVertexOutOfRange()
 
 }
 
+void ObjMeshTest::testFileParseFromRapidCube()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+
+    QString filename = "../../ObjTorture/rapidobj/cube.obj";
+
+    bool isOk = ObjReader::read(filename, mesh, message);
+    if(!isOk)
+        qDebug() << message;
+    QVERIFY(isOk);
+}
+
+void ObjMeshTest::testFileParseFromRapidCube_mtl()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+
+    QString filename = "../../ObjTorture/rapidobj/cube_mtl.obj";
+
+    bool isOk = ObjReader::read(filename, mesh, message);
+    if(!isOk)
+        qDebug() << message;
+    QVERIFY(isOk);
+}
+
+void ObjMeshTest::testFileParseFromRapidPrimitives()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+
+    QString filename = "../../ObjTorture/rapidobj/primitives.obj";
+    //не пройдет из-за отрицательных индексов
+    bool isOk = ObjReader::read(filename, mesh, message);
+    QVERIFY(!isOk);
+}
+
+void ObjMeshTest::testFileParseFromRapidMario()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+
+    QString filename = "../../ObjTorture/rapidobj/mario.obj";
+    //не пройдет из-за отрицательных индексов
+    bool isOk = ObjReader::read(filename, mesh, message);
+    if(!isOk)
+        qDebug() << message;
+    QVERIFY(isOk);
+}
+
 void ObjMeshTest::testParseToken()
 {
     QString message;

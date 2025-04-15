@@ -14,36 +14,36 @@ int main(int argc, char** argv)
     ObjReaderTest::ObjMeshTest tests;
     QTest::qExec(&tests);
 
-    // QString testcase(R"(v 0.000000 2.000000 2.000000
-    //                     v 0.000000 0.000000 2.000000
-    //                     v 2.000000 0.000000 2.000000
-    //                     v 2.000000 2.000000 2.000000
-    //                     v 0.000000 2.000000 0.000000
-    //                     v 0.000000 0.000000 0.000000
-    //                     v 2.000000 0.000000 0.000000
-    //                     v 2.000000 2.000000 0.000000
-    //                     # 8 vertices
+    QString testcase(R"(v 0.000000 2.000000 2.000000
+                        v 0.000000 0.000000 2.000000
+                        v 2.000000 0.000000 2.000000
+                        v 2.000000 2.000000 2.000000
+                        v 0.000000 2.000000 0.000000
+                        v 0.000000 0.000000 0.000000
+                        v 2.000000 0.000000 0.000000
+                        v 2.000000 2.000000 0.000000
+                        # 8 vertices
 
-    //                     g front_cube
-    //                     f 1 2 3 4
-    //                     g back_cube
-    //                     f 8 7 6 5
-    //                     g right_cube
-    //                     f 4 3 7 8
-    //                     g top_cube
-    //                     f 5 1 4 8
-    //                     g left_cube
-    //                     f 5 6 2 1
-    //                     g bottom_cube
-    //                     f 2 6 7 1
-    //                     # 6 elements)");
-    QString testcase(R"(
-v 0 0 0
-v 0 0 0
-v 0 0 0
-# vt 1 1
-vn 1 1 1
-f 1//2 2//2 3//2)");
+                        g front_cube
+                        f 1 2 3 4
+                        g back_cube
+                        f 8 7 6 5
+                        g right_cube
+                        f 4 3 7 8
+                        g top_cube
+                        f 5 1 4 8
+                        g left_cube
+                        f 5 6 2 1
+                        g bottom_cube
+                        f 2 6 7 1
+                        # 6 elements)");
+//     QString testcase(R"(
+// v 0 0 0
+// v 0 0 0
+// v 0 0 0
+// # vt 1 1
+// vn 1 1 1
+// f 1//2 2//2 3//2)");
     QTextStream stream(&testcase);
     QString message;
     ObjReader::ObjMesh mesh;
@@ -75,9 +75,13 @@ f 1//2 2//2 3//2)");
         cout << *it << " ";
     }
     cout << Qt::endl;
-    cout << "startGroupPolygonIndices" << Qt::endl;
-    for (auto it = mesh.startGroupPolygonIndices.begin(); it != mesh.startGroupPolygonIndices.end(); ++it) {
-        cout << QString("%1 %2").arg(it->first).arg(it->second) << Qt::endl;
+    cout << "polygonGroupIndex" << Qt::endl;
+    for (auto it = mesh.polygonGroupIndex.begin(); it != mesh.polygonGroupIndex.end(); ++it) {
+        cout << *it << Qt::endl;
+    }
+    cout << "groupName" << Qt::endl;
+    for (auto it = mesh.polyonGroupNames.begin(); it != mesh.polyonGroupNames.end(); ++it) {
+        cout << *it << Qt::endl;
     }
 }
 
