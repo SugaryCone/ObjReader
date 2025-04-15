@@ -3,6 +3,7 @@
 #include <QTest>
 #include "objmesh.h"
 #include "objmeshtest.h"
+#include "objmeshtools.h"
 
 QTextStream cout(stdout, QIODevice::WriteOnly);
 
