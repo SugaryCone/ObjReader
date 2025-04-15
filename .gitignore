@@ -62,5 +62,5 @@ compile_commands.json
 *.Obj
 *.OBJ
 *.OBJ
-ObjTorture/wikipedia/mesh.OBJ
+/ObjTorture/wikipedia/mesh.OBJ
 /build/
