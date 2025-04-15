@@ -16,7 +16,7 @@ enum class ObjToken
     Face,
     Group,
     Comment,
-    NotImplemented, // NotImplemented
+    NotImplemented,
     Unknown
 };
 
@@ -24,15 +24,14 @@ class ObjMesh
 {
 public:
     QVector<QVector3D> geometricVertices;
-    QVector<QVector2D> textureVertices; //! REVIEW: coords -> Vertices
+    QVector<QVector2D> textureVertices;
     QVector<int> polygonVertexIndices;
-    QVector<int> polygonTextureVertexIndices; //! REVIEW:  polygonTextureVertexIndices
+    QVector<int> polygonTextureVertexIndices;
     QVector<int> startPolygonVertexIndices;
     QString defaultGroupName = "default";
     QVector<QPair<QString, int>> startGroupPolygonIndices;
     QVector<int> polygonGroupIndex;
     QVector<QString> polyonGroupNames;
-    //! REVIEW: method bool hasUv();
     bool hasUv();
 };
 
