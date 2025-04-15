@@ -9,6 +9,7 @@
 *.so.*
 *.dll
 *.dylib
+*.idx
 
 # Qt-es
 object_script.*.Release
@@ -16,10 +17,12 @@ object_script.*.Debug
 *_plugin_import.cpp
 /.qmake.cache
 /.qmake.stash
+*.qmake.stash
 *.pro.user
 *.pro.user.*
 *.qbs.user
 *.qbs.user.*
+ObjReader.pro.user
 *.moc
 moc_*.cpp
 moc_*.h
@@ -29,6 +32,7 @@ ui_*.h
 *.jsc
 Makefile*
 *build-*
+*build*
 *.qm
 *.prl
 
@@ -57,5 +61,6 @@ compile_commands.json
 *.OBj
 *.Obj
 *.OBJ
-
-/build
+*.OBJ
+/ObjTorture/wikipedia/mesh.OBJ
+/build/
