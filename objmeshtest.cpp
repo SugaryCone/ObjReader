@@ -266,6 +266,30 @@ void ObjMeshTest::testFileParseFromRapidMario()
     QVERIFY(isOk);
 }
 
+void ObjMeshTest::testFileParseFromWikiIlligalSpaces()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+
+    QString filename = "../../../ObjTorture/wikipedia/illegal_face_spaces.obj";
+    bool isOk = ObjReader::read(filename, mesh, message);
+    // if(!isOk)
+    //     qDebug() << message;
+    QVERIFY(!isOk);
+}
+
+void ObjMeshTest::testFileParseFromWikiInfNan()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+
+    QString filename = "../../../ObjTorture/wikipedia/inf_nan.obj";
+    bool isOk = ObjReader::read(filename, mesh, message);
+    if(isOk)
+        qDebug() << mesh.geometricVertices[0].x();
+    QVERIFY(!isOk);
+}
+
 void ObjMeshTest::testParseToken()
 {
     QString message;

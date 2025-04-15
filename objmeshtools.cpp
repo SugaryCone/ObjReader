@@ -43,9 +43,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
     while(!stream.atEnd()){
         ObjToken token;
         ++lineCounter;
-        //! REVIEW: const
         const QString line = stream.readLine();
-        //! REVIEW: const
         const QStringList lineList = line.split(' ', Qt::SkipEmptyParts);
         if(lineList.isEmpty())
             continue;
@@ -53,7 +51,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             message += " line: " + QString::number(lineCounter);
             return false;
         }
-        if(token == ObjToken::Comment)//add comments #p
+        if(token == ObjToken::Comment)
             continue;
         else if(token == ObjToken::Vertex) {
             QVector3D vertex;
@@ -156,10 +154,10 @@ bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QSt
     for (int blockIndex = 0; blockIndex < 3; ++blockIndex) {
         bool parseFlag = false;
         float param = lineList[blockIndex + 1].toFloat(&parseFlag);
-        if(parseFlag)
+        if(parseFlag && param != NAN && param != INFINITY)
             vertex[blockIndex] = param;
         else {
-            message += QString("invalid parametrs %1").arg(lineList[blockIndex+1]);
+            message += QString("invalid parametrs %1").arg(lineList[blockIndex + 1]);
             return false;
         }
     }
@@ -176,7 +174,7 @@ bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QSt
     for (int blockIndex = 0; blockIndex < 2; ++blockIndex){
         bool parseFlag = false;
         float param = lineList[blockIndex+1].toFloat(&parseFlag);
-        if(parseFlag)
+        if(parseFlag && param != NAN && param != INFINITY)
             coord[blockIndex] = param;
         else {
             message += QString("invalid parametrs %1").arg(lineList[blockIndex+1]);
@@ -207,7 +205,7 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
                 return false;
             }
             int paramVertex = blockString.toInt(&parseVertexFlag);
-            if(!parseVertexFlag) {
+            if(!parseVertexFlag && paramVertex != NAN && paramVertex != INFINITY) {
                 message += QString("invalid parametrs in block(no texture) %1").arg(lineList[blockIndex+1]);
                 return false;
             }
@@ -216,6 +214,9 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
         } else if (blockParams.size() >= 2) {
             int paramVertex = blockParams[0].toInt(&parseVertexFlag);
             int paramTexture = blockParams[1].toInt(&parseTextureFlag);
+            parseVertexFlag = parseVertexFlag && (paramVertex != NAN && paramVertex != INFINITY);
+            parseTextureFlag = parseTextureFlag && (paramTexture != NAN && paramTexture != INFINITY);
+
             if (parseVertexFlag && parseTextureFlag) {
                 tempVertexIndices.append(paramVertex - 1);
                 tempTextureIndices.append(paramTexture - 1);

@@ -27,6 +27,8 @@ private slots:
     void testFileParseFromRapidCube_mtl();
     void testFileParseFromRapidPrimitives();
     void testFileParseFromRapidMario();
+    void testFileParseFromWikiIlligalSpaces();
+    void testFileParseFromWikiInfNan();
 };
 
 }
