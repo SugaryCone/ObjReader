@@ -58,4 +58,4 @@ compile_commands.json
 *.Obj
 *.OBJ
 
-/build
+/build/
