@@ -1,0 +1,62 @@
+#include "mainwindow.h"
+#include <QDebug>
+
+#include "objmesh.h"
+#include "objmeshtools.h"
+
+#include <QObject>
+#include <QOpenGLWidget>
+#include <QOpenGLBuffer>
+#include <QOpenGLShaderProgram>
+#include <QOpenGLFunctions>
+#include <QtCore>
+#include <QVector>
+#include <QString>
+#include <QVector3D>
+#include <QVector2D>
+#include <QMenu>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QMenuBar>
+
+
+
+MainWindow::MainWindow(QWidget *parent)
+{
+    setGeometry(0, 0, 612, 612);
+    m_camera = new ViewportTool::Camera(QVector3D(0,10,50), QQuaternion(1, 0., 0.2, 0), QVector3D(0.5, 0.5, 0));
+    m_viewport = new ViewportTool::Viewport(m_camera, this);
+    m_viewport->resize(this->width(), this->height());
+
+    setCentralWidget(m_viewport);
+
+    QMenu *fileMenu = new QMenu("File");
+    fileMenu->addAction("LadMesh", this, &MainWindow::loadMesh, QKeySequence::Open);
+    menuBar()->addMenu(fileMenu);
+
+}
+
+MainWindow::~MainWindow()
+{
+    delete m_viewport;
+    delete m_camera;
+}
+
+
+
+void MainWindow::loadMesh()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+    bool isOkRead = ObjReader::read("../../data/AlexScan.obj", mesh, message);
+    if(!isOkRead){
+        qDebug() << message;
+        return;
+    }
+
+    QVector<int> polygonVertexIndices = mesh.polygonVertexIndices;
+    QVector<int> polygonStart = mesh.startPolygonVertexIndices;
+    m_viewport->makeCurrent();
+    m_viewport->addObject(mesh.geometricVertices, mesh.polygonVertexIndices, mesh.startPolygonVertexIndices);
+    m_viewport->update();
+}

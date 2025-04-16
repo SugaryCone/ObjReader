@@ -253,4 +253,38 @@ bool parseGroupName(const QStringList &lineList, QString &groupName, QString &me
     return true;
 }
 
+QVector<int> buildTriangleVertexIndices(const QVector<int> &polygonVertexIndices, const QVector<int> &polygonStart)
+{
+    QVector<int> triangles;
+
+    for (int i = 0; i < polygonStart.size()-1; ++i) {
+        int startIndex = polygonStart[i];
+        int endIndex = polygonStart[i + 1];
+
+        if (endIndex - startIndex < 3) {
+            continue;
+        }
+        int fanVertex = polygonVertexIndices[startIndex];
+        for (int j = startIndex + 1; j < endIndex - 1; ++j) {
+            triangles.append(fanVertex);
+            triangles.append(polygonVertexIndices[j]);
+            triangles.append(polygonVertexIndices[j + 1]);
+        }
+    }
+    return triangles;
+}
+
+QVector<float> packTriangleVertexCoords(const QVector<QVector3D> &vertices, const QVector<int> &polygonVertexIndices)
+{
+    QVector<float> triangleVertexCoords;
+    for(auto it = polygonVertexIndices.begin(); it != polygonVertexIndices.end(); ++it){
+        int index = *it;
+        QVector3D vertex = vertices[index];
+        triangleVertexCoords.append(vertex.x());
+        triangleVertexCoords.append(vertex.y());
+        triangleVertexCoords.append(vertex.z());
+    }
+    return triangleVertexCoords;
+}
+
 }

@@ -1,15 +1,25 @@
-QT += gui testlib
+QT += gui widgets opengl testlib
 CONFIG += c++17 cmdline
 
 SOURCES += \
         main.cpp \
         objmesh.cpp \
         objmeshtools.cpp \
-        objmeshtest.cpp
+        objmeshtest.cpp \
+        viewport/camera.cpp \
+        viewport/mainwindow.cpp \
+        viewport/viewport.cpp
 
 
 HEADERS += \
     objmesh.h \
     objmeshtools.h \
-    objmeshtest.h
+    objmeshtest.h \
+    viewport/camera.h \
+    viewport/mainwindow.h \
+    viewport/viewport.h
+
+DISTFILES += \
+    viewport/FragmentShader.frag \
+    viewport/VertexShader.vert
 

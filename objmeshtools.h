@@ -68,6 +68,16 @@ bool parseGroupName(
 
 bool checkIndicesInRange(const QVector<int> &indices, int range);
 
+QVector<float> packTriangleVertexCoords(
+    const QVector<QVector3D> &vertices,
+    const QVector<int> &polygonVertexIndices);
+
+QVector<int> buildTriangleVertexIndices(
+    const QVector<int> &polygonVertexIndices,
+    const QVector<int> &polygonStart);
+
 }
+
+
 
 #endif // OBJMESHTOOLS_H
