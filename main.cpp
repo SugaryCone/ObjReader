@@ -18,7 +18,7 @@ int main(int argc, char** argv)
 
     MainWindow window;
     window.show();
-    window.loadMesh();
+    //window.loadMesh();
     exitCode += a.exec();
 
     return exitCode;

@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 #include <QOpenGLBuffer>
+
 #include <QMainWindow>
 #include "viewport.h"
 #include "camera.h"

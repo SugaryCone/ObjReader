@@ -19,12 +19,13 @@
 #include <QMessageBox>
 #include <QMenuBar>
 
+#include <QFileDialog>
 
 
 MainWindow::MainWindow(QWidget *parent)
 {
     setGeometry(0, 0, 612, 612);
-    m_camera = new ViewportTool::Camera(QVector3D(0,10,50), QQuaternion(1, 0., 0.2, 0), QVector3D(0.5, 0.5, 0));
+    m_camera = new ViewportTool::Camera(QVector3D(0,50,100), QQuaternion(1, 0., 0.2, 0), QVector3D(0.5, 0.5, 0));
     m_viewport = new ViewportTool::Viewport(m_camera, this);
     m_viewport->resize(this->width(), this->height());
 
@@ -46,9 +47,20 @@ MainWindow::~MainWindow()
 
 void MainWindow::loadMesh()
 {
+
+    QFileDialog dialog(this);
+    dialog.setFileMode(QFileDialog::AnyFile);
+    dialog.setNameFilter(tr("Images (*.obj)"));
+    dialog.setViewMode(QFileDialog::Detail);
+    QStringList fileNames;
+    if (dialog.exec())
+        fileNames = dialog.selectedFiles();
+
     QString message;
     ObjReader::ObjMesh mesh;
-    bool isOkRead = ObjReader::read("../../data/ObjTorture/rapidobj/mario.obj", mesh, message);
+    bool isOkRead = ObjReader::read(fileNames[0], mesh, message);
+    //bool isOkRead = ObjReader::read("../../data/ObjTorture/rapidobj/mario.obj", mesh, message);
+    //bool isOkRead = ObjReader::read("../../data/AlexScan.obj", mesh, message);
     if(!isOkRead){
         qDebug() << message;
         return;

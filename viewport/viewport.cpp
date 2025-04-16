@@ -3,6 +3,7 @@
 #include "objmeshtools.h"
 #include "drawablemesh.h"
 #include "drawableobject.h"
+#include "drawablewireframe.h"
 
 namespace ViewportTool {
 
@@ -20,7 +21,7 @@ bool Viewport::addObject(QVector<float> triangleVertexCoords, QOpenGLShaderProgr
 {
     if(shader == nullptr)
         shader = m_shader;
-    DrawableMesh *dMesh = new DrawableMesh(triangleVertexCoords, shader);
+    DrawableObject *dMesh = new DrawableWireframe(triangleVertexCoords, shader);
     m_drawableObjects.append(dMesh);
     return true;
 }
