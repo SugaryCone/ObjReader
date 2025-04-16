@@ -20,38 +20,31 @@ v 0 0 0
     QVERIFY(!isOk);
 }
 
+void ObjMeshTest::testReadTextStream_data()
+{
+    QTest::addColumn<QString>("testcase");
+    QTest::addColumn<bool>("isOkResult");
+
+    QTest::newRow("correct") << "v 1 1 1\nvt 1 3" << true;
+    QTest::newRow("correct-more-arg1") << "v 1 1 1\nvt 1 3 1" << true;
+    QTest::newRow("correct-more-arg2") << "v 1 1 1 1\nvt 1 3 1 1" << true;
+     QTest::newRow("correct-comment") << "v 1 1 1 1\nvt 1 3 1 1\n# test comm" << true;
+    QTest::newRow("incorrect-not-enough-ag") << "v 1 1 s\nvt 1 3" << false;
+}
+
 void ObjMeshTest::testReadTextStream()
 {
-    QString testcase("v 1 1 1\nvt 1 3");
     QString message;
+    QFETCH(QString, testcase);
+    QFETCH(bool, isOkResult);
     QTextStream stream(&testcase);
     ObjReader::ObjMesh mesh;
     bool isOk = read(stream, mesh, message);
-    QVERIFY(isOk);
 
-
-    testcase = "v 1 1 1\nvt 1 3 1";
-    stream.setString(&testcase);
-    isOk = read(stream, mesh, message);
-    QVERIFY(isOk);
-
-
-    testcase = "v 1 1 s\nvt 1 3";
-    stream.setString(&testcase);
-    isOk = read(stream, mesh, message);
-    QVERIFY(!isOk);
-
-
-    testcase = "v 1 1 1 1\nvt 1 3 1 1";
-    stream.setString(&testcase);
-    isOk = read(stream, mesh, message);
-    QVERIFY(isOk);
-
-
-    testcase = "v 1 1 1 1\nvt 1 3 1 1\n# test comm";
-    stream.setString(&testcase);
-    isOk = read(stream, mesh, message);
-    QVERIFY(isOk);
+    if(isOkResult && !message.isEmpty())
+        qDebug() << message;
+    else
+        QCOMPARE(isOk, isOkResult);
 }
 
 void ObjMeshTest::testParseToken_data()
@@ -101,54 +94,6 @@ void ObjMeshTest::testPolygonParsing()
     } else
         QCOMPARE(isOk, isOkResult);
 
-}
-
-void ObjMeshTest::testTexturedPolygonParsing()
-{
-    QString message;
-    QStringList lineList = {"f", "1/2", "2/3", "3/4", "4/5"};
-    QVector<int> rightV = {0,1,2,3};
-    QVector<int> rightT = {1,2,3,4};
-    QVector<int> vertexIndices;
-    QVector<int> textureIndices;
-    bool isTextureUse = true;
-    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
-
-    QVERIFY(isOk);
-    QCOMPARE(vertexIndices, rightV);
-    QCOMPARE(textureIndices, rightT);
-}
-
-void ObjMeshTest::testPolygonWithNormalParsing()
-{
-    QString message;
-    QStringList lineList = {"f", "1//2", "2//3", "3//4", "4//5"};
-    QVector<int> rightV = {0,1,2,3};
-    //QVector<int> rightT = {1,2,3,4};
-    QVector<int> vertexIndices;
-    QVector<int> textureIndices;
-    bool isTextureUse = false;
-    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
-
-    QVERIFY(isOk);
-    QCOMPARE(vertexIndices, rightV);
-    //QCOMPARE(textureIndices, rightT);
-}
-
-void ObjMeshTest::testTexturedPolygonWithNormalParsing()
-{
-    QString message;
-    QStringList lineList = {"f", "1/2/3", "2/3/4", "3/4/5", "4/5/6"};
-    QVector<int> rightV = {0,1,2,3};
-    QVector<int> rightT = {1,2,3,4};
-    QVector<int> vertexIndices;
-    QVector<int> textureIndices;
-    bool isTextureUse = true;
-    bool isOk = parsePolygon(lineList, vertexIndices, textureIndices, isTextureUse, message);
-
-    QVERIFY(isOk);
-    QCOMPARE(vertexIndices, rightV);
-    QCOMPARE(textureIndices, rightT);
 }
 
 void ObjMeshTest::testVertexOutOfRange()

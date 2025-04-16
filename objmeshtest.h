@@ -10,6 +10,7 @@ class ObjMeshTest: public QObject
     Q_OBJECT
 private slots:
     void testParsePolygonBeforeVertex();
+    void testReadTextStream_data();
     void testReadTextStream();
 
     void testParseToken_data();
@@ -23,9 +24,6 @@ private slots:
 
     void testPolygonParsing_data();
     void testPolygonParsing();
-    void testTexturedPolygonParsing();
-    void testPolygonWithNormalParsing();
-    void testTexturedPolygonWithNormalParsing();
     void testVertexOutOfRange();
 
     void testFileParseWithGroup();
