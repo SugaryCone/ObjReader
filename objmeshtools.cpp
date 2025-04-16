@@ -23,7 +23,6 @@ bool read(const QString &filename, ObjMesh &mesh, QString &message)
     return true;
 }
 
-//! REVIEW: openfileOrAppendErrorMessage
 bool openfileOrAppendErrorMessage(QFile &file, QString &message)
 {
     if (file.open(QIODevice::ReadOnly))

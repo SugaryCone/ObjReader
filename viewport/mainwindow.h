@@ -11,11 +11,16 @@ class MainWindow : public QMainWindow
 protected:
     ViewportTool::Viewport *m_viewport;
     ViewportTool::Camera *m_camera;
-    //отключить остальные конструкторы
+
 public:
 
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+    MainWindow(const MainWindow &other) = delete;
+    MainWindow(MainWindow &&other) = delete;
+    MainWindow &operator=(const MainWindow &other) = delete;
+    MainWindow &operator=(MainWindow &&other) = delete;
 
     void loadMesh();
 };

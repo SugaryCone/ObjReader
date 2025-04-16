@@ -48,15 +48,17 @@ void MainWindow::loadMesh()
 {
     QString message;
     ObjReader::ObjMesh mesh;
-    bool isOkRead = ObjReader::read("../../data/AlexScan.obj", mesh, message);
+    bool isOkRead = ObjReader::read("../../data/ObjTorture/rapidobj/mario.obj", mesh, message);
     if(!isOkRead){
         qDebug() << message;
         return;
     }
+    QVector<int> triangleVertexIndices = ObjReader::buildTriangleVertexIndices(
+                                                    mesh.polygonVertexIndices,
+                                                    mesh.startPolygonVertexIndices);
+    QVector<float> triangleVertexCoords = ObjReader::packTriangleVertexCoords(mesh.geometricVertices, triangleVertexIndices);
 
-    QVector<int> polygonVertexIndices = mesh.polygonVertexIndices;
-    QVector<int> polygonStart = mesh.startPolygonVertexIndices;
     m_viewport->makeCurrent();
-    m_viewport->addObject(mesh.geometricVertices, mesh.polygonVertexIndices, mesh.startPolygonVertexIndices);
+    m_viewport->addObject(triangleVertexCoords);
     m_viewport->update();
 }

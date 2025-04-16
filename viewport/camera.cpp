@@ -36,5 +36,4 @@ QMatrix4x4 Camera::cameraToWorldMatrix() const
     return m;
 }
 
-
 }

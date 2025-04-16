@@ -7,6 +7,8 @@ SOURCES += \
         objmeshtools.cpp \
         objmeshtest.cpp \
         viewport/camera.cpp \
+        viewport/drawablemesh.cpp \
+        viewport/drawableobject.cpp \
         viewport/mainwindow.cpp \
         viewport/viewport.cpp
 
@@ -16,6 +18,8 @@ HEADERS += \
     objmeshtools.h \
     objmeshtest.h \
     viewport/camera.h \
+    viewport/drawablemesh.h \
+    viewport/drawableobject.h \
     viewport/mainwindow.h \
     viewport/viewport.h
 

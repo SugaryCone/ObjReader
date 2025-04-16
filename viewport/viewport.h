@@ -15,37 +15,41 @@
 #include <QVector2D>
 
 #include "camera.h"
+#include "drawableobject.h"
 
 namespace ViewportTool
 {
-    class Viewport : public QOpenGLWidget
-    {
-        Q_OBJECT
-        QOpenGLBuffer *m_vertexBuffer = nullptr;
-        Camera *m_camera = nullptr;
-        QOpenGLShaderProgram *m_shader = nullptr;
-        QOpenGLContext *m_context = nullptr;
-        int m_nVertices;
-    public:
-        explicit Viewport(Camera *camera, QWidget *parent = nullptr);
-        ~Viewport();
+class Viewport : public QOpenGLWidget
+{
+    Q_OBJECT
 
-        bool addObject(
-            QVector<QVector3D> &vertices,
-            QVector<int> &polygonVertexIndices,
-            QVector<int> &polygonStart);
-    protected:
-        void initializeGL() override;
-        void resizeGL(int width, int height) override;
-        void paintGL() override;
-        bool checkOpenGLError();
+    Camera *m_camera = nullptr;
+    QOpenGLBuffer *m_vertexBuffer = nullptr;
+    QOpenGLShaderProgram *m_shader = nullptr;
+    int m_nVertices;
+public:
+    explicit Viewport(Camera *camera, QWidget *parent = nullptr);
+    ~Viewport();
+    Viewport(const Viewport &other) = delete;
+    Viewport(Viewport &&other) = delete;
+    Viewport &operator=(const Viewport &other) = delete;
+    Viewport &operator=(Viewport &&other) = delete;
 
-        float aspectRatio() const;
+    bool addObject(
+        QVector<float> triangleVertexCoords,
+        QOpenGLShaderProgram *shader = nullptr);
+protected:
+    void initializeGL() override;
+    void resizeGL(int width, int height) override;
+    void paintGL() override;
+    bool checkOpenGLError();
+    QVector<DrawableObject*>  m_drawableObjects;
+    float aspectRatio() const;
+};
 
-        QOpenGLShaderProgram *createShaderProgram(
-            QString vertexShaderFileName,
-            QString fragmentShaderFileName);
-    };
 
+QOpenGLShaderProgram *createShaderProgram(
+    QString vertexShaderFileName,
+    QString fragmentShaderFileName);
 }
 #endif // VIEWPORT_H

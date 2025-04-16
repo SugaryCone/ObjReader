@@ -21,7 +21,6 @@ int main(int argc, char** argv)
     window.loadMesh();
     exitCode += a.exec();
 
-
     return exitCode;
 }
 
