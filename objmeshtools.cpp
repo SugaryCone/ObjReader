@@ -1,5 +1,4 @@
 #include "objmeshtools.h"
-
 namespace  ObjReader {
 
 //! REVIEW: const &
@@ -154,7 +153,7 @@ bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QSt
     for (int blockIndex = 0; blockIndex < 3; ++blockIndex) {
         bool parseFlag = false;
         float param = lineList[blockIndex + 1].toFloat(&parseFlag);
-        if(parseFlag && (param == param && param != INFINITY))
+        if(parseFlag && (param == param && !std::isinf(param)))
             vertex[blockIndex] = param;
         else {
             message += QString("invalid parametrs %1").arg(lineList[blockIndex + 1]);
@@ -174,7 +173,7 @@ bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QSt
     for (int blockIndex = 0; blockIndex < 2; ++blockIndex){
         bool parseFlag = false;
         float param = lineList[blockIndex+1].toFloat(&parseFlag);
-        if(parseFlag && param != NAN && param != INFINITY)
+        if(parseFlag && (param == param && !std::isinf(param)))
             coord[blockIndex] = param;
         else {
             message += QString("invalid parametrs %1").arg(lineList[blockIndex+1]);
@@ -205,7 +204,7 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
                 return false;
             }
             int paramVertex = blockString.toInt(&parseVertexFlag);
-            if(!parseVertexFlag && paramVertex != NAN && paramVertex != INFINITY) {
+            if(!parseVertexFlag) {
                 message += QString("invalid parametrs in block(no texture) %1").arg(lineList[blockIndex+1]);
                 return false;
             }
@@ -214,10 +213,15 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
         } else if (blockParams.size() >= 2) {
             int paramVertex = blockParams[0].toInt(&parseVertexFlag);
             int paramTexture = blockParams[1].toInt(&parseTextureFlag);
-            parseVertexFlag = parseVertexFlag && (paramVertex != NAN && paramVertex != INFINITY);
-            parseTextureFlag = parseTextureFlag && (paramTexture != NAN && paramTexture != INFINITY);
+            // parseVertexFlag = parseVertexFlag && (paramVertex != NAN && paramVertex != INFINITY);
+            // parseTextureFlag = parseTextureFlag && (paramTexture != NAN && paramTexture != INFINITY);
 
-            if (parseVertexFlag && parseTextureFlag) {
+            if (blockParams.size() == 2 && parseVertexFlag && !isTextureUse) {
+                message += QString("use Uv, but undeclared Uv coord %1").arg(blockString);
+                return false;
+            }
+
+            if (parseVertexFlag && parseTextureFlag && isTextureUse) {
                 tempVertexIndices.append(paramVertex - 1);
                 tempTextureIndices.append(paramTexture - 1);
 

@@ -9,21 +9,26 @@ class ObjMeshTest: public QObject
 {
     Q_OBJECT
 private slots:
-    void testParseToken();
-    void testParseUnexpectedToken();
-    void testParseIncorrectVertex();
-    void testParseCorrectTexture();
-    void testParseIncorrectTexture();
     void testParsePolygonBeforeVertex();
     void testReadTextStream();
 
+    void testParseToken_data();
+    void testParseToken();
 
-    void testFileParseWithGroup();
+    void testParseVertex_data();
+    void testParseVertex();
+
+    void testParseTexture_data();
+    void testParseTexture();
+
+    void testPolygonParsing_data();
     void testPolygonParsing();
     void testTexturedPolygonParsing();
     void testPolygonWithNormalParsing();
     void testTexturedPolygonWithNormalParsing();
     void testVertexOutOfRange();
+
+    void testFileParseWithGroup();
     void testFileParseFromRapidCube();
     void testFileParseFromRapidCube_mtl();
     void testFileParseFromRapidPrimitives();
@@ -31,8 +36,6 @@ private slots:
     void testFileParseFromWikiIlligalSpaces();
     void testFileParseFromWikiInfNan();
 
-    void testParseVertex_data();
-    void testParseVertex();
 };
 
 }
