@@ -26,6 +26,7 @@ class Viewport : public QOpenGLWidget
     Camera *m_camera = nullptr;
     QOpenGLBuffer *m_vertexBuffer = nullptr;
     QOpenGLShaderProgram *m_shader = nullptr;
+    QOpenGLShaderProgram *m_wireframe_shader = nullptr;
     int m_nVertices;
 public:
     explicit Viewport(Camera *camera, QWidget *parent = nullptr);
@@ -37,6 +38,7 @@ public:
 
     bool addObject(
         QVector<float> triangleVertexCoords,
+        QVector<float> triangleNormalCoords,
         QOpenGLShaderProgram *shader = nullptr);
 protected:
     void initializeGL() override;

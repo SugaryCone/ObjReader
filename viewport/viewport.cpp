@@ -15,14 +15,17 @@ Viewport::~Viewport()
 {
     delete m_vertexBuffer;
     delete m_shader;
+    delete m_wireframe_shader;
 }
 
-bool Viewport::addObject(QVector<float> triangleVertexCoords, QOpenGLShaderProgram *shader)
+bool Viewport::addObject(QVector<float> triangleVertexCoords, QVector<float> triangleNormalCoords, QOpenGLShaderProgram *shader)
 {
     if(shader == nullptr)
         shader = m_shader;
-    DrawableObject *dMesh = new DrawableWireframe(triangleVertexCoords, shader);
+    DrawableObject *dMesh = new DrawableMesh(triangleVertexCoords, triangleNormalCoords, shader);
     m_drawableObjects.append(dMesh);
+    DrawableObject *dWireframe = new DrawableWireframe(triangleVertexCoords, triangleNormalCoords, m_wireframe_shader);
+    m_drawableObjects.append(dWireframe);
     return true;
 }
 
@@ -32,6 +35,11 @@ void Viewport::initializeGL()
     QString fragmentShaderFileName = "../../../ObjReader/viewport/FragmentShader.frag";
     m_shader = createShaderProgram(vertexShaderFileName, fragmentShaderFileName);
     Q_ASSERT(m_shader != nullptr);
+
+    QString wireframeVertexShaderFileName = "../../../ObjReader/viewport/WireframeShader/VertexShader.vert";
+    QString wireframeFragmentShaderFileName = "../../../ObjReader/viewport/WireframeShader/FragmentShader.frag";
+    m_wireframe_shader = createShaderProgram(wireframeVertexShaderFileName, wireframeFragmentShaderFileName);
+    Q_ASSERT(m_wireframe_shader != nullptr);
 }
 
 void Viewport::resizeGL(int width, int height)

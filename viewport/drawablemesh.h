@@ -7,7 +7,10 @@ namespace ViewportTool
 class DrawableMesh: public DrawableObject
 {
 public:
-    DrawableMesh(QVector<float> triangleVertexCoords, QOpenGLShaderProgram *shader);
+    DrawableMesh(
+        QVector<float> triangleVertexCoords,
+        QVector<float> triangleNormalCoords,
+        QOpenGLShaderProgram *shader);
     virtual ~DrawableMesh();
     DrawableMesh(const DrawableMesh &other) = delete;
     DrawableMesh(DrawableMesh &&other) = delete;
@@ -18,6 +21,7 @@ protected:
     QOpenGLBuffer *m_vertexBuffer = nullptr;
     QOpenGLBuffer *m_normalBuffer = nullptr;
     QOpenGLShaderProgram *m_shader = nullptr;
+
     int m_nVertices = 0;
 };
 

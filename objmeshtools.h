@@ -76,6 +76,10 @@ QVector<int> buildTriangleVertexIndices(
     const QVector<int> &polygonVertexIndices,
     const QVector<int> &polygonStart);
 
+QVector<float> buildTriangleNormal(
+    const QVector<QVector3D> &vertices,
+    const QVector<int> &polygonTriangleVertexIndices);
+
 }
 
 

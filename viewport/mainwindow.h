@@ -1,7 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 #include <QOpenGLBuffer>
-
+#include <QMouseEvent>
 #include <QMainWindow>
 #include "viewport.h"
 #include "camera.h"
@@ -24,5 +24,7 @@ public:
     MainWindow &operator=(MainWindow &&other) = delete;
 
     void loadMesh();
+
+
 };
 #endif // MAINWINDOW_H

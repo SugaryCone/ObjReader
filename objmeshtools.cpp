@@ -286,4 +286,32 @@ QVector<float> packTriangleVertexCoords(const QVector<QVector3D> &vertices, cons
     return triangleVertexCoords;
 }
 
+QVector<float> buildTriangleNormal(const QVector<QVector3D> &vertices, const QVector<int> &polygonTriangleVertexIndices)
+{
+
+    QVector<float> triangleNormalCoords;
+    for (int polygonIndex = 0; polygonIndex < polygonTriangleVertexIndices.size(); polygonIndex += 3) {
+        QVector3D a = vertices[polygonTriangleVertexIndices[polygonIndex]];
+        QVector3D b = vertices[polygonTriangleVertexIndices[polygonIndex+1]];
+        QVector3D c = vertices[polygonTriangleVertexIndices[polygonIndex+2]];
+        // QVector3D v1 = b - a;
+        // QVector3D v2 = c - a;
+        //QVector3D normal = QVector3D::crossProduct(v1,v2).normalized();
+        QVector3D normal = QVector3D::normal(a,b,c).normalized();
+        if(normal == QVector3D(0,0,0)){
+            qDebug() << a;
+            qDebug() << b;
+            qDebug() << c;
+            qFatal("zero normal");
+        }
+        //qDebug() << (normal == normal2) ;
+        for(int i = 0; i < 3; ++i){
+            triangleNormalCoords.append(normal.x());
+            triangleNormalCoords.append(normal.y());
+            triangleNormalCoords.append(normal.z());
+        }
+    }
+    return triangleNormalCoords;
+}
+
 }

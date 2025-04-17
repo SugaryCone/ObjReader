@@ -27,5 +27,7 @@ HEADERS += \
 
 DISTFILES += \
     viewport/FragmentShader.frag \
-    viewport/VertexShader.vert
+    viewport/VertexShader.vert \
+    viewport/WireframeShader/FragmentShader.frag \
+    viewport/WireframeShader/VertexShader.vert
 

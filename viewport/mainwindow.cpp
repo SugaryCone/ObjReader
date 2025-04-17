@@ -25,7 +25,7 @@
 MainWindow::MainWindow(QWidget *parent)
 {
     setGeometry(0, 0, 612, 612);
-    m_camera = new ViewportTool::Camera(QVector3D(0,50,100), QQuaternion(1, 0., 0.2, 0), QVector3D(0.5, 0.5, 0));
+    m_camera = new ViewportTool::Camera(QVector3D(0,0,10), QQuaternion(1, 0.3, 0.2, 0), QVector3D(0.5, 0.5, 0));
     m_viewport = new ViewportTool::Viewport(m_camera, this);
     m_viewport->resize(this->width(), this->height());
 
@@ -50,7 +50,7 @@ void MainWindow::loadMesh()
 
     QFileDialog dialog(this);
     dialog.setFileMode(QFileDialog::AnyFile);
-    dialog.setNameFilter(tr("Images (*.obj)"));
+    dialog.setNameFilter(tr("models (*.obj)"));
     dialog.setViewMode(QFileDialog::Detail);
     QStringList fileNames;
     if (dialog.exec())
@@ -69,8 +69,9 @@ void MainWindow::loadMesh()
                                                     mesh.polygonVertexIndices,
                                                     mesh.startPolygonVertexIndices);
     QVector<float> triangleVertexCoords = ObjReader::packTriangleVertexCoords(mesh.geometricVertices, triangleVertexIndices);
+    QVector<float> triangleNormalCoords = ObjReader::buildTriangleNormal(mesh.geometricVertices, triangleVertexIndices);
 
     m_viewport->makeCurrent();
-    m_viewport->addObject(triangleVertexCoords);
+    m_viewport->addObject(triangleVertexCoords, triangleNormalCoords);
     m_viewport->update();
 }

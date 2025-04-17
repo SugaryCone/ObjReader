@@ -2,8 +2,8 @@
 namespace ViewportTool
 {
 
-DrawableWireframe::DrawableWireframe(QVector<float> triangleVertexCoords, QOpenGLShaderProgram *shader)
-    :DrawableMesh(triangleVertexCoords, shader)
+DrawableWireframe::DrawableWireframe(QVector<float> triangleVertexCoords,QVector<float> triangleNormalCoords, QOpenGLShaderProgram *shader)
+    :DrawableMesh(triangleVertexCoords, triangleNormalCoords, shader)
 {
 }
 
