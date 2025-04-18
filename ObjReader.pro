@@ -1,31 +1,19 @@
 QT += gui widgets opengl testlib
 CONFIG += c++17 cmdline
-
+include($$PWD/ObjReader/ObjReader.pri)
+include($$PWD/ObjMeshTest/ObjMeshTest.pri)
+include($$PWD/Viewport/Viewport.pri)
 SOURCES += \
         main.cpp \
-        objmesh.cpp \
-        objmeshtools.cpp \
-        objmeshtest.cpp \
-        viewport/camera.cpp \
-        viewport/drawablemesh.cpp \
-        viewport/drawableobject.cpp \
-        viewport/mainwindow.cpp \
-        viewport/viewport.cpp
+        mainwindow.cpp
 
 
 HEADERS += \
-    objmesh.h \
-    objmeshtools.h \
-    objmeshtest.h \
-    viewport/camera.h \
-    viewport/drawablemesh.h \
-    viewport/drawableobject.h \
-    viewport/mainwindow.h \
-    viewport/viewport.h
+    mainwindow.h
 
 DISTFILES += \
-    viewport/FragmentShader.frag \
-    viewport/VertexShader.vert \
-    viewport/WireframeShader/FragmentShader.frag \
-    viewport/WireframeShader/VertexShader.vert
+    $$PWD/Viewport/FragmentShader.frag \
+    $$PWD/Viewport/VertexShader.vert \
+    $$PWD/Viewport/WireframeShader/FragmentShader.frag \
+    $$PWD/Viewport/WireframeShader/VertexShader.vert
 

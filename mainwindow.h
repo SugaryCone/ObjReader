@@ -3,8 +3,8 @@
 #include <QOpenGLBuffer>
 #include <QMouseEvent>
 #include <QMainWindow>
-#include "viewport.h"
-#include "camera.h"
+#include "Viewport/viewport.h"
+#include "Viewport/camera.h"
 
 class MainWindow : public QMainWindow
 {

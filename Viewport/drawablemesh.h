@@ -1,7 +1,7 @@
 #ifndef DRAWABLEMESH_H
 #define DRAWABLEMESH_H
 
-#include "viewport/drawableobject.h"
+#include "drawableobject.h"
 
 namespace ViewportTool {
 

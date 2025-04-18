@@ -1,6 +1,6 @@
 #include "objmeshtest.h"
-#include "objmesh.h"
-#include "objmeshtools.h"
+#include "ObjReader/objmesh.h"
+#include "ObjReader/objmeshtools.h"
 using namespace ObjReaderTest;
 using namespace ObjReader;
 

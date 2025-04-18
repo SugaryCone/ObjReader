@@ -1,8 +1,8 @@
 #include "mainwindow.h"
 #include <QDebug>
 
-#include "objmesh.h"
-#include "objmeshtools.h"
+#include "ObjReader/objmesh.h"
+#include "ObjReader/objmeshtools.h"
 
 #include <QVector>
 #include <QString>

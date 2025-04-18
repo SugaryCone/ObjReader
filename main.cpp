@@ -1,10 +1,10 @@
 #include <QtCore>
 #include <QDebug>
 #include <QTest>
-#include "objmeshtools.h"
-#include "objmeshtest.h"
-#include "viewport/viewport.h"
-#include "viewport/mainwindow.h"
+#include <ObjReader/objmeshtools.h>
+#include <ObjMeshTest/objmeshtest.h>
+#include "Viewport/viewport.h"
+#include "mainwindow.h"
 
 QTextStream cout(stdout, QIODevice::WriteOnly);
 
