@@ -35,15 +35,15 @@ bool Viewport::addObject(
 
 void Viewport::initializeGL()
 {
-    QString vertexShaderFileName = "../../Viewport/VertexShader.vert";
-    QString fragmentShaderFileName = "/home/user/gitQtRepos/viewport/ObjReader/Viewport/FragmentShader.frag";
+    QString vertexShaderFileName = ":/Viewport/VertexShader.vert";
+    QString fragmentShaderFileName = ":/Viewport/FragmentShader.frag";
     m_shader = createShaderProgram(vertexShaderFileName, fragmentShaderFileName);
     Q_ASSERT(m_shader != nullptr);
 
-    QString wireframeVertexShaderFileName = "../../Viewport/WireframeShader/VertexShader.vert";
-    QString wireframeFragmentShaderFileName = "../../Viewport/WireframeShader/FragmentShader.frag";
-    m_wireframe_shader = createShaderProgram(wireframeVertexShaderFileName, wireframeFragmentShaderFileName);
-    Q_ASSERT(m_wireframe_shader != nullptr);
+    // QString wireframeVertexShaderFileName = "../../Viewport/WireframeShader/VertexShader.vert";
+    // QString wireframeFragmentShaderFileName = "../../Viewport/WireframeShader/FragmentShader.frag";
+    // m_wireframe_shader = createShaderProgram(wireframeVertexShaderFileName, wireframeFragmentShaderFileName);
+    // Q_ASSERT(m_wireframe_shader != nullptr);
 }
 
 void Viewport::resizeGL(int width, int height)

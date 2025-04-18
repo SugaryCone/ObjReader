@@ -19,8 +19,8 @@ SOURCES += \
 #     $$PWD/WireframeShader/FragmentShader.frag \
 #     $$PWD/WireframeShader/VertexShader.vert
 
-# RESOURCES += \
-#     $$PWD/Viewport.qrc
+RESOURCES += \
+    $$PWD/Viewport.qrc
 }
 
 
