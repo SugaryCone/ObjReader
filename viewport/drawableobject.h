@@ -1,18 +1,18 @@
 #ifndef DRAWABLEOBJECT_H
 #define DRAWABLEOBJECT_H
+
 #include <QOpenGLWidget>
 #include <QOpenGLBuffer>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLFunctions>
 
-namespace ViewportTool
-{
+namespace ViewportTool {
 
 class DrawableObject
 {
 public:
-    DrawableObject();
-    virtual void draw(QMatrix4x4 viewMatrix, QMatrix4x4 projectionMtrix) = 0;
+    virtual ~DrawableObject() = default;
+    virtual void draw(const QMatrix4x4 &viewMatrix, const QMatrix4x4 &projectionMtrix) = 0;
 };
 
 }

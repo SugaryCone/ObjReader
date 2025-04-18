@@ -6,16 +6,14 @@
 #include "viewport/viewport.h"
 #include "viewport/mainwindow.h"
 
-
 QTextStream cout(stdout, QIODevice::WriteOnly);
 
 int main(int argc, char** argv)
 {
-    QApplication a(argc, argv);
-
     ObjReaderTest::ObjMeshTest tests;
     int exitCode = QTest::qExec(&tests);
 
+    QApplication a(argc, argv);
     MainWindow window;
     window.show();
     //window.loadMesh();

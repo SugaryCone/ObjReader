@@ -27,12 +27,16 @@ private slots:
     void testVertexOutOfRange();
 
     void testFileParseWithGroup();
+    void testFileParseWithAlternateGroup();
     void testFileParseFromRapidCube();
     void testFileParseFromRapidCube_mtl();
     void testFileParseFromRapidPrimitives();
     void testFileParseFromRapidMario();
     void testFileParseFromWikiIlligalSpaces();
     void testFileParseFromWikiInfNan();
+
+    // void testPackTriangleVertexCoordsToFlat_data();
+    // void testPackTriangleVertexCoordsToFlat();
 
 };
 

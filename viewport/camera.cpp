@@ -1,7 +1,8 @@
 #include "camera.h"
 
-namespace ViewportTool
-{
+#include <cmath>
+
+namespace ViewportTool {
 
 Camera::Camera(const QVector3D &origin, const QQuaternion &rotation, const QVector3D &target):
     m_origin(origin), m_rotation(rotation), m_target(target)
@@ -10,18 +11,20 @@ Camera::Camera(const QVector3D &origin, const QQuaternion &rotation, const QVect
 
 QMatrix4x4 Camera::viewMatrix() const
 {
-    QMatrix4x4 worldToCamera = cameraToWorldMatrix().inverted();
+    bool isInvOk = true;
+    const QMatrix4x4 worldToCamera = cameraToWorldMatrix().inverted(&isInvOk);
+    Q_ASSERT(isInvOk);
     return worldToCamera;
 }
 
-QMatrix4x4 Camera::projectionMatrix(float aspectRatio) const
+QMatrix4x4 Camera::projectionMatrix(const float aspectRatio) const
 {
-    float deg = m_fovY / 180 * M_PI;
-    float ySide = m_zNear * tan(deg / 2);
-    float xMax = ySide * aspectRatio;
-    float yMax = ySide;
-    float xMin = -xMax;
-    float yMin = -yMax;
+    const float deg = m_fovY / 180 * M_PI;
+    const float ySide = m_zNear * tan(deg / 2);
+    const float xMax = ySide * aspectRatio;
+    const float yMax = ySide;
+    const float xMin = -xMax;
+    const float yMin = -yMax;
     QMatrix4x4 projectionMatrix;
     projectionMatrix.frustum(xMin, xMax, yMin, yMax, m_zNear, m_zFar);
     return projectionMatrix;
@@ -29,11 +32,11 @@ QMatrix4x4 Camera::projectionMatrix(float aspectRatio) const
 
 QMatrix4x4 Camera::cameraToWorldMatrix() const
 {
-    QMatrix4x4 m;
-    m.translate(m_target);
-    m.rotate(m_rotation);
-    m.translate(m_origin);
-    return m;
+    QMatrix4x4 matrix;
+    matrix.translate(m_target);
+    matrix.rotate(m_rotation);
+    matrix.translate(m_origin);
+    return matrix;
 }
 
 }

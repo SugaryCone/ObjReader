@@ -16,8 +16,8 @@ void main(void)
     float diffuseAmount = 0.75;
     float ambientAmount = 1.0 - diffuseAmount;
 
-    //gl_FragColor = vec4(color * ambientAmount + color * diffuse * diffuseAmount + specular * specularAmount, 1.0);
-    gl_FragColor = vec4(m_normal, 1.0);
+    gl_FragColor = vec4(color * ambientAmount + color * diffuse * diffuseAmount + specular * specularAmount, 1.0);
+    //gl_FragColor = vec4(m_normal, 1.0);
 }
 
 

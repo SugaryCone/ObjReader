@@ -3,7 +3,6 @@
 #include "objmeshtools.h"
 #include "drawablemesh.h"
 #include "drawableobject.h"
-#include "drawablewireframe.h"
 
 namespace ViewportTool {
 
@@ -16,16 +15,21 @@ Viewport::~Viewport()
     delete m_vertexBuffer;
     delete m_shader;
     delete m_wireframe_shader;
+    for(DrawableObject *object : m_drawableObjects){
+        delete object;
+    }
 }
 
-bool Viewport::addObject(QVector<float> triangleVertexCoords, QVector<float> triangleNormalCoords, QOpenGLShaderProgram *shader)
+//! REVIEW принимаем объект на вход
+bool Viewport::addObject(
+    const QVector<float> &triangleVertexCoords,
+    const QVector<float> &triangleNormalCoords,
+    QOpenGLShaderProgram *shader)
 {
     if(shader == nullptr)
         shader = m_shader;
     DrawableObject *dMesh = new DrawableMesh(triangleVertexCoords, triangleNormalCoords, shader);
     m_drawableObjects.append(dMesh);
-    DrawableObject *dWireframe = new DrawableWireframe(triangleVertexCoords, triangleNormalCoords, m_wireframe_shader);
-    m_drawableObjects.append(dWireframe);
     return true;
 }
 

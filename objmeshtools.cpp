@@ -65,8 +65,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
                 return false;
             }
             resultMesh.textureVertices.append(coord);
-        }
-        else if(token == ObjToken::Group) {
+        } else if(token == ObjToken::Group) {
             QString newGroupName;
             if (!parseGroupName(lineList, newGroupName, message)) {
                 message += QString("parse groupName error line: %1").arg(lineCounter);
@@ -75,43 +74,48 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             if (newGroupName.isEmpty()) {
                 continue;
             }
-            resultMesh.polygonGroupNames.append(newGroupName);
-            ++currentGroupIndex;
-        }
-        else if(token == ObjToken::Face) {
+            int newGroupIndex = resultMesh.polygonGroupNames.indexOf(newGroupName);
+            if(newGroupIndex == -1){
+                resultMesh.polygonGroupNames.append(newGroupName);
+                newGroupIndex = resultMesh.polygonGroupNames.size()-1;
+            }
+            currentGroupIndex = newGroupIndex;
 
-            QVector<int> VertexIndices;
-            QVector<int> TextureIndices;
-            if(!parsePolygon(lineList, VertexIndices, TextureIndices, resultMesh.hasUv(), message)) {
+        } else if(token == ObjToken::Face) {
+            QVector<int> vertexIndices;
+            QVector<int> textureIndices;
+            if(!parsePolygon(lineList, vertexIndices, textureIndices, resultMesh.hasUv(), message)) {
                 message += " line: " + QString::number(lineCounter);
                 return false;
             }
-            if (!checkIndicesInRange(VertexIndices, resultMesh.geometricVertices.size())) {
-                message += QString("vertex index out of range line: %1").arg(lineCounter);
+            if (!checkIndicesInRange(vertexIndices, resultMesh.geometricVertices.size(), message)) {
+                message += QString("line: %1").arg(lineCounter);
                 return false;
             }
-            if (!checkIndicesInRange(TextureIndices, resultMesh.textureVertices.size())) {
-                message += QString("texture index out of range line: %1").arg(lineCounter);
+            if (!checkIndicesInRange(textureIndices, resultMesh.textureVertices.size(), message)) {
+                message += QString("line: %1").arg(lineCounter);
                 return false;
             }
             resultMesh.startPolygonVertexIndices.append(resultMesh.polygonVertexIndices.size());
-            resultMesh.polygonVertexIndices.append(VertexIndices);
-            resultMesh.polygonTextureVertexIndices.append(TextureIndices);
+            resultMesh.polygonVertexIndices.append(vertexIndices);
+            resultMesh.polygonTextureVertexIndices.append(textureIndices);
             resultMesh.polygonGroupIndex.append(currentGroupIndex);
         }
     }
     resultMesh.startPolygonVertexIndices.append(resultMesh.polygonVertexIndices.size());
     if(resultMesh.hasUv() && resultMesh.polygonVertexIndices.size() != resultMesh.polygonTextureVertexIndices.size()){
-        message += " mesh has Uv, but not used everywhere";
+        message += " mesh has UV, but not used everywhere";
         return false;
     }
     mesh = resultMesh;
     return true;
 }
 
-bool checkIndicesInRange(const QVector<int> &indices, int range) {
+bool checkIndicesInRange(const QVector<int> &indices, int range, QString &message)
+{
     for (QVector<int>::const_iterator it = indices.begin(); it != indices.end(); ++it) {
         if(*it < 0 || *it >= range){
+            message += QString("index %1 out of range (0;%2] ").arg(*it+1).arg(range);
             return false;
         }
     }
@@ -155,7 +159,7 @@ bool parseVertexFromLineBody(const QStringList &lineList, QVector3D &vertex, QSt
         if(parseFlag && (param == param && !std::isinf(param)))
             vertex[blockIndex] = param;
         else {
-            message += QString("invalid parametrs %1").arg(lineList[blockIndex + 1]);
+            message += QString("not a float %1").arg(lineList[blockIndex + 1]);
             return false;
         }
     }
@@ -175,7 +179,7 @@ bool parseTextureFromLineBody(const QStringList &lineList, QVector2D &coord, QSt
         if(parseFlag && (param == param && !std::isinf(param)))
             coord[blockIndex] = param;
         else {
-            message += QString("invalid parametrs %1").arg(lineList[blockIndex+1]);
+            message += QString("not a float %1").arg(lineList[blockIndex+1]);
             return false;
         }
     }
@@ -194,17 +198,17 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
         message += QString("Not enough parametrs %1").arg(lineList.size());
         return false;
     }
-    for(int blockIndex = 0; blockIndex < lineList.size() - 1; ++blockIndex) {
+    for (int blockIndex = 0; blockIndex < lineList.size() - 1; ++blockIndex) {
         QString blockString = lineList[blockIndex+1];
         QStringList blockParams = blockString.split('/');
-        if(blockParams.size() == 1){
+        if (blockParams.size() == 1) {
             if(isTextureUse){
                 message += QString("Not enough parametrs in block %1").arg(blockString);
                 return false;
             }
             int paramVertex = blockString.toInt(&parseVertexFlag);
             if(!parseVertexFlag) {
-                message += QString("invalid parametrs in block(no texture) %1").arg(lineList[blockIndex+1]);
+                message += QString("parse int error in block(has no UV) %1 ").arg(lineList[blockIndex+1]);
                 return false;
             }
             tempVertexIndices.append(paramVertex - 1);
@@ -216,7 +220,7 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
             // parseTextureFlag = parseTextureFlag && (paramTexture != NAN && paramTexture != INFINITY);
 
             if (blockParams.size() == 2 && parseVertexFlag && !isTextureUse) {
-                message += QString("use Uv, but undeclared Uv coord %1").arg(blockString);
+                message += QString("use UV, but undeclared UV coords %1").arg(blockString);
                 return false;
             }
 
@@ -227,7 +231,7 @@ bool parsePolygon(const QStringList &lineList, QVector<int> &VertexIndices, QVec
             } else if (parseVertexFlag && !isTextureUse) {
                 tempVertexIndices.append(paramVertex - 1);
             } else {
-                message += QString("invalid parametrs in block %1").arg(blockString);
+                message += QString("parse int error in block %1 ").arg(blockString);
                 return false;
             }
         }
@@ -273,10 +277,12 @@ QVector<int> buildTriangleVertexIndices(const QVector<int> &polygonVertexIndices
     return triangles;
 }
 
-QVector<float> packTriangleVertexCoords(const QVector<QVector3D> &vertices, const QVector<int> &polygonVertexIndices)
+QVector<float> packTriangleVertexCoordsToFlat(const QVector<QVector3D> &vertices, const QVector<int> &polygonVertexIndices)
 {
     QVector<float> triangleVertexCoords;
-    for(auto it = polygonVertexIndices.begin(); it != polygonVertexIndices.end(); ++it){
+    triangleVertexCoords.reserve(polygonVertexIndices.size()*3);
+
+    for (auto it = polygonVertexIndices.begin(); it != polygonVertexIndices.end(); ++it) {
         int index = *it;
         QVector3D vertex = vertices[index];
         triangleVertexCoords.append(vertex.x());
@@ -286,25 +292,16 @@ QVector<float> packTriangleVertexCoords(const QVector<QVector3D> &vertices, cons
     return triangleVertexCoords;
 }
 
-QVector<float> buildTriangleNormal(const QVector<QVector3D> &vertices, const QVector<int> &polygonTriangleVertexIndices)
+QVector<float> buildTriangleNormalOfFlatTriangleVertices(const QVector<QVector3D> &vertices, const QVector<int> &polygonTriangleVertexIndices)
 {
-
     QVector<float> triangleNormalCoords;
+    triangleNormalCoords.reserve(polygonTriangleVertexIndices.size());
     for (int polygonIndex = 0; polygonIndex < polygonTriangleVertexIndices.size(); polygonIndex += 3) {
         QVector3D a = vertices[polygonTriangleVertexIndices[polygonIndex]];
         QVector3D b = vertices[polygonTriangleVertexIndices[polygonIndex+1]];
         QVector3D c = vertices[polygonTriangleVertexIndices[polygonIndex+2]];
-        // QVector3D v1 = b - a;
-        // QVector3D v2 = c - a;
-        //QVector3D normal = QVector3D::crossProduct(v1,v2).normalized();
         QVector3D normal = QVector3D::normal(a,b,c).normalized();
-        if(normal == QVector3D(0,0,0)){
-            qDebug() << a;
-            qDebug() << b;
-            qDebug() << c;
-            qFatal("zero normal");
-        }
-        //qDebug() << (normal == normal2) ;
+
         for(int i = 0; i < 3; ++i){
             triangleNormalCoords.append(normal.x());
             triangleNormalCoords.append(normal.y());

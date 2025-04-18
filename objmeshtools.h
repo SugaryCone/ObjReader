@@ -66,17 +66,20 @@ bool parseGroupName(
     QString &groupName,
     QString &message);
 
-bool checkIndicesInRange(const QVector<int> &indices, int range);
-
-QVector<float> packTriangleVertexCoords(
-    const QVector<QVector3D> &vertices,
-    const QVector<int> &polygonVertexIndices);
+bool checkIndicesInRange(
+    const QVector<int> &indices,
+    int range,
+    QString &message);
 
 QVector<int> buildTriangleVertexIndices(
     const QVector<int> &polygonVertexIndices,
     const QVector<int> &polygonStart);
 
-QVector<float> buildTriangleNormal(
+QVector<float> packTriangleVertexCoordsToFlat(
+    const QVector<QVector3D> &vertices,
+    const QVector<int> &polygonVertexIndices);
+
+QVector<float> buildTriangleNormalOfFlatTriangleVertices(
     const QVector<QVector3D> &vertices,
     const QVector<int> &polygonTriangleVertexIndices);
 

@@ -9,7 +9,6 @@ SOURCES += \
         viewport/camera.cpp \
         viewport/drawablemesh.cpp \
         viewport/drawableobject.cpp \
-        viewport/drawablewireframe.cpp \
         viewport/mainwindow.cpp \
         viewport/viewport.cpp
 
@@ -21,7 +20,6 @@ HEADERS += \
     viewport/camera.h \
     viewport/drawablemesh.h \
     viewport/drawableobject.h \
-    viewport/drawablewireframe.h \
     viewport/mainwindow.h \
     viewport/viewport.h
 

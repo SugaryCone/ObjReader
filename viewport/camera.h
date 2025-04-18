@@ -1,19 +1,12 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-#include <QObject>
-#include <QOpenGLWidget>
-#include <QOpenGLBuffer>
-#include <QOpenGLShaderProgram>
-#include <QOpenGLFunctions>
-#include <QtCore>
-#include <QVector>
-#include <QString>
-#include <QVector3D>
 #include <QVector2D>
+#include <QVector3D>
+#include <QQuaternion>
+#include <QMatrix4x4>
 
-namespace ViewportTool
-{
+namespace ViewportTool {
 class Camera
 {
 public:
@@ -23,11 +16,11 @@ public:
         const QVector3D &target
         );
     QMatrix4x4 viewMatrix() const;
-    QMatrix4x4 projectionMatrix(float aspectRatio) const;
+    QMatrix4x4 projectionMatrix(const float aspectRatio) const;
 protected:
-    float m_fovY = 45;
-    float m_zNear = 0.001;
-    float m_zFar = 1000;
+    const float m_fovY = 45;
+    const float m_zNear = 0.001;
+    const float m_zFar = 1000;
     QVector3D m_origin;
     QQuaternion m_rotation;
     QVector3D m_target;

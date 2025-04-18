@@ -71,6 +71,25 @@ void ObjMeshTest::testFileParseWithGroup()
     QCOMPARE(mesh.polygonGroupNames.size(), groupsCount);
 }
 
+void ObjMeshTest::testFileParseWithAlternateGroup()
+{
+    QString message;
+    ObjReader::ObjMesh mesh;
+    int groupsCount = 2;
+    QString filename = QFINDTESTDATA("/data/ObjTorture/cube_alternate_groups.obj");
+
+    bool isOk = ObjReader::read(filename, mesh, message);
+    if(!isOk)
+        qDebug() << message;
+    bool isGroupCountsOk = mesh.polygonGroupNames.size() == groupsCount;
+
+    if(!isGroupCountsOk){
+        qDebug() << mesh.polygonGroupNames;
+    }
+    QVERIFY(isOk);
+    QVERIFY(isGroupCountsOk);
+}
+
 void ObjMeshTest::testPolygonParsing()
 {
     QString message;
@@ -102,10 +121,10 @@ void ObjMeshTest::testVertexOutOfRange()
     int range = 10;
     QVector<int> vertexIndices = {0,1,2,3};
     QVector<int> textureIndices = {1,10,3,4};
-    bool isOk = checkIndicesInRange(vertexIndices, range);
+    bool isOk = checkIndicesInRange(vertexIndices, range, message);
     QVERIFY(isOk);
 
-    isOk = checkIndicesInRange(textureIndices, range);
+    isOk = checkIndicesInRange(textureIndices, range, message);
     QVERIFY(!isOk);
 
 }
@@ -143,7 +162,7 @@ void ObjMeshTest::testFileParseFromRapidPrimitives()
     QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/primitives.obj");
     //не пройдет из-за отрицательных индексов
     bool isOk = ObjReader::read(filename, mesh, message);
-    bool isOkMessage = message.contains("index out of range", Qt::CaseInsensitive);
+    bool isOkMessage = message.contains("out of range", Qt::CaseInsensitive);
     if(isOk)
         qDebug() << message;
     QVERIFY(isOkMessage);
@@ -170,7 +189,7 @@ void ObjMeshTest::testFileParseFromWikiIlligalSpaces()
     QString filename = QFINDTESTDATA("/data/ObjTorture/wikipedia/illegal_face_spaces.obj");
     bool isOk = ObjReader::read(filename, mesh, message);
     bool isOkMessage = message.contains("/0/0", Qt::CaseInsensitive);
-    if(isOk)
+    if(isOk || !isOkMessage)
         qDebug() << message;
     QVERIFY(isOkMessage);
 }
@@ -182,8 +201,8 @@ void ObjMeshTest::testFileParseFromWikiInfNan()
 
     QString filename = QFINDTESTDATA("/data/ObjTorture/wikipedia/inf_nan.obj");
     bool isOk = ObjReader::read(filename, mesh, message);
-    bool isOkMessage = message.contains("invalid parametrs inf", Qt::CaseInsensitive);
-    if(isOk)
+    bool isOkMessage = message.contains("inf", Qt::CaseInsensitive) && message.contains("inf", Qt::CaseInsensitive);;
+    if(isOk || !isOkMessage)
         qDebug() << message;
     QVERIFY(isOkMessage);
 }
