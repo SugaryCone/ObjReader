@@ -1,26 +1,21 @@
 #include "objmeshtools.h"
 namespace  ObjReader {
 
-//! REVIEW: const &
-bool read(const QString &filename, ObjMesh &mesh, QString &message)
+ObjMesh read(const QString &filename, QString &message)
 {
-    QString errMessage = "Error:";
+    QString errMessage;
     QFile objFile(filename);
-    //! REVIEW: выбрасывающий иф
     if(!openfileOrAppendErrorMessage(objFile, errMessage)){
         message = errMessage;
-        return false;
     }
 
     QTextStream objStream(&objFile);
-    //! REVIEW: const
-    const bool isReadOk = read(objStream, mesh, errMessage);
+    ObjMesh result = read(objStream, errMessage);
 
-    if(!isReadOk) {
+    if(!errMessage.isEmpty()) {
         message = errMessage;
-        return false;
     }
-    return true;
+    return result;
 }
 
 bool openfileOrAppendErrorMessage(QFile &file, QString &message)
@@ -32,10 +27,17 @@ bool openfileOrAppendErrorMessage(QFile &file, QString &message)
     return false;
 }
 
-bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
+ObjMesh read(QTextStream &stream, QString &message)
 {
     //! REVIEW: отдельно поля, а потом отдавать в конструктор
-    ObjMesh resultMesh;
+    QVector<QVector3D> geometricVertices;
+    QVector<QVector2D> textureVertices;
+    QVector<int> polygonVertexIndices;
+    QVector<int> polygonTextureVertexIndices;
+    QVector<int> startPolygonVertexIndices;
+    QVector<int> polygonGroupIndex;
+    QVector<QString> polygonGroupNames;
+
     int currentGroupIndex = -1;
     int lineCounter = 0;
     while(!stream.atEnd()){
@@ -47,7 +49,7 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             continue;
         if(!parseTokenFromLine(lineList, token, message)) {
             message += " line: " + QString::number(lineCounter);
-            return false;
+            break;
         }
         if(token == ObjToken::Comment)
             continue;
@@ -55,60 +57,66 @@ bool read(QTextStream &stream, ObjMesh &mesh, QString &message)
             QVector3D vertex;
             if(!parseVertexFromLineBody(lineList, vertex, message)){
                 message += " line: " + QString::number(lineCounter);
-                return false;
+                break;
             }
-            resultMesh.geometricVertices.append(vertex);
+            geometricVertices.append(vertex);
         } else if(token == ObjToken::Texture) {
             QVector2D coord;
             if(!parseTextureFromLineBody(lineList, coord, message)){
                 message += " line: " + QString::number(lineCounter);
-                return false;
+                break;
             }
-            resultMesh.textureVertices.append(coord);
+            textureVertices.append(coord);
         } else if(token == ObjToken::Group) {
             QString newGroupName;
             if (!parseGroupName(lineList, newGroupName, message)) {
                 message += QString("parse groupName error line: %1").arg(lineCounter);
-                return false;
+                break;
             }
             if (newGroupName.isEmpty()) {
                 continue;
             }
-            int newGroupIndex = resultMesh.polygonGroupNames.indexOf(newGroupName);
+            int newGroupIndex = polygonGroupNames.indexOf(newGroupName);
             if(newGroupIndex == -1){
-                resultMesh.polygonGroupNames.append(newGroupName);
-                newGroupIndex = resultMesh.polygonGroupNames.size()-1;
+                polygonGroupNames.append(newGroupName);
+                newGroupIndex = polygonGroupNames.size()-1;
             }
             currentGroupIndex = newGroupIndex;
 
         } else if(token == ObjToken::Face) {
             QVector<int> vertexIndices;
             QVector<int> textureIndices;
-            if(!parsePolygon(lineList, vertexIndices, textureIndices, resultMesh.hasUv(), message)) {
+            if(!parsePolygon(lineList, vertexIndices, textureIndices, !textureVertices.empty(), message)) {
                 message += " line: " + QString::number(lineCounter);
-                return false;
+                break;
             }
-            if (!checkIndicesInRange(vertexIndices, resultMesh.geometricVertices.size(), message)) {
+            if (!checkIndicesInRange(vertexIndices, geometricVertices.size(), message)) {
                 message += QString("line: %1").arg(lineCounter);
-                return false;
+                break;
             }
-            if (!checkIndicesInRange(textureIndices, resultMesh.textureVertices.size(), message)) {
+            if (!checkIndicesInRange(textureIndices, textureVertices.size(), message)) {
                 message += QString("line: %1").arg(lineCounter);
-                return false;
+                break;
             }
-            resultMesh.startPolygonVertexIndices.append(resultMesh.polygonVertexIndices.size());
-            resultMesh.polygonVertexIndices.append(vertexIndices);
-            resultMesh.polygonTextureVertexIndices.append(textureIndices);
-            resultMesh.polygonGroupIndex.append(currentGroupIndex);
+            startPolygonVertexIndices.append(polygonVertexIndices.size());
+            polygonVertexIndices.append(vertexIndices);
+            polygonTextureVertexIndices.append(textureIndices);
+            polygonGroupIndex.append(currentGroupIndex);
         }
     }
-    resultMesh.startPolygonVertexIndices.append(resultMesh.polygonVertexIndices.size());
-    if(resultMesh.hasUv() && resultMesh.polygonVertexIndices.size() != resultMesh.polygonTextureVertexIndices.size()){
+    startPolygonVertexIndices.append(polygonVertexIndices.size());
+    if(!textureVertices.empty() && polygonVertexIndices.size() != polygonTextureVertexIndices.size()){
         message += " mesh has UV, but not used everywhere";
-        return false;
     }
-    mesh = resultMesh;
-    return true;
+    ObjMesh mesh = ObjMesh(
+        geometricVertices,
+        textureVertices,
+        polygonVertexIndices,
+        polygonTextureVertexIndices,
+        startPolygonVertexIndices,
+        polygonGroupIndex,
+        polygonGroupNames);
+    return mesh;
 }
 
 bool checkIndicesInRange(const QVector<int> &indices, int range, QString &message)

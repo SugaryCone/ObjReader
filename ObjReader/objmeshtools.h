@@ -27,14 +27,12 @@ const QStringList notImplementedTokens = {
     "vn", "vp", "l", "o"
 };
 
-bool read(
+ObjMesh read(
     const QString &filename,
-    ObjMesh &mesh,
     QString &message);
 
-bool read(
+ObjMesh read(
     QTextStream &stream,
-    ObjMesh &mesh,
     QString &message);
 
 bool openfileOrAppendErrorMessage(QFile &file, QString &message);

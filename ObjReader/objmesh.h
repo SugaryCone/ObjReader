@@ -12,21 +12,30 @@ class ObjMesh
 {
 public:
     bool hasUv() const;
-//     QVector<QVector3D> getGeometricVertices() const;
-//     QVector<QVector2D> getTextureVertices() const;
-//     QVector<int> getPolygonVertexIndices() const;
-//     QVector<int> getPolygonTextureVertexIndices() const;
-//     QVector<int> getStartPolygonVertexIndices() const;
-//     QVector<int> getPolygonGroupIndex() const;
-//     QVector<QString> getPolygonGroupNames() const;
-// private:
-    QVector<QVector3D> geometricVertices;
-    QVector<QVector2D> textureVertices;
-    QVector<int> polygonVertexIndices;
-    QVector<int> polygonTextureVertexIndices;
-    QVector<int> startPolygonVertexIndices;
-    QVector<int> polygonGroupIndex;
-    QVector<QString> polygonGroupNames;
+    ObjMesh(
+        QVector<QVector3D> _geometricVertices,
+        QVector<QVector2D> _textureVertices,
+        QVector<int> _polygonVertexIndices,
+        QVector<int> _polygonTextureVertexIndices,
+        QVector<int> _startPolygonVertexIndices,
+        QVector<int> _polygonGroupIndex,
+        QVector<QString> _polygonGroupNames);
+
+    QVector<QVector3D> geometricVertices() const;
+    QVector<QVector2D> textureVertices() const;
+    QVector<int> polygonVertexIndices() const;
+    QVector<int> polygonTextureVertexIndices() const;
+    QVector<int> startPolygonVertexIndices() const;
+    QVector<int> polygonGroupIndex() const;
+    QVector<QString> polygonGroupNames() const;
+private:
+    QVector<QVector3D> m_geometricVertices;
+    QVector<QVector2D> m_textureVertices;
+    QVector<int> m_polygonVertexIndices;
+    QVector<int> m_polygonTextureVertexIndices;
+    QVector<int> m_startPolygonVertexIndices;
+    QVector<int> m_polygonGroupIndex;
+    QVector<QString> m_polygonGroupNames;
 };
 
 }

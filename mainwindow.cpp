@@ -75,20 +75,24 @@ void MainWindow::loadMesh()
         fileNames = dialog.selectedFiles();
 
     QString message;
-    ObjReader::ObjMesh mesh;
+
     if (fileNames.empty()){
         return;
     }
-    bool isOkRead = ObjReader::read(fileNames[0], mesh, message);
-    if(!isOkRead){
+    ObjReader::ObjMesh mesh = ObjReader::read(fileNames[0], message);
+    if(!message.isEmpty()){
         qDebug() << message;
         return;
     }
     QVector<int> triangleVertexIndices = ObjReader::buildTriangleVertexIndices(
-                                                    mesh.polygonVertexIndices,
-                                                    mesh.startPolygonVertexIndices);
-    QVector<float> triangleFlatVertexCoords = ObjReader::packTriangleVertexCoordsToFlat(mesh.geometricVertices, triangleVertexIndices);
-    QVector<float> triangleFlatNormalCoords = ObjReader::buildTriangleNormalOfFlatTriangleVertices(mesh.geometricVertices, triangleVertexIndices);
+        mesh.polygonVertexIndices(),
+        mesh.startPolygonVertexIndices());
+    QVector<float> triangleFlatVertexCoords = ObjReader::packTriangleVertexCoordsToFlat(
+        mesh.geometricVertices(),
+        triangleVertexIndices);
+    QVector<float> triangleFlatNormalCoords = ObjReader::buildTriangleNormalOfFlatTriangleVertices(
+        mesh.geometricVertices(),
+        triangleVertexIndices);
 
 
     QString vertexShaderFileName = ":/Viewport/VertexShader.vert";

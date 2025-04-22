@@ -15,9 +15,8 @@ v 0 0 0
 )");
     QString message;
     QTextStream stream(&testcase);
-    ObjReader::ObjMesh mesh;
-    bool isOk = read(stream, mesh, message);
-    QVERIFY(!isOk);
+    ObjReader::ObjMesh mesh = read(stream, message);
+    QVERIFY(!message.isEmpty());
 }
 
 void ObjMeshTest::testReadTextStream_data()
@@ -38,13 +37,12 @@ void ObjMeshTest::testReadTextStream()
     QFETCH(QString, testcase);
     QFETCH(bool, isOkResult);
     QTextStream stream(&testcase);
-    ObjReader::ObjMesh mesh;
-    bool isOk = read(stream, mesh, message);
+    ObjReader::ObjMesh mesh = read(stream, message);
 
     if(isOkResult && !message.isEmpty())
         qDebug() << message;
     else
-        QCOMPARE(isOk, isOkResult);
+        QCOMPARE(message.isEmpty(), isOkResult);
 }
 
 void ObjMeshTest::testParseToken_data()
@@ -60,33 +58,31 @@ void ObjMeshTest::testParseToken_data()
 void ObjMeshTest::testFileParseWithGroup()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
     int groupsCount = 6;
     QString filename = QFINDTESTDATA("/data/ObjTorture/cube_groups.obj");
 
-    bool isOk = ObjReader::read(filename, mesh, message);
-    if(!isOk)
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
+    if(!message.isEmpty())
         qDebug() << message;
-    QVERIFY(isOk);
-    QCOMPARE(mesh.polygonGroupNames.size(), groupsCount);
+    QVERIFY(message.isEmpty());
+    QCOMPARE(mesh.polygonGroupNames().size(), groupsCount);
 }
 
 void ObjMeshTest::testFileParseWithAlternateGroup()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
     int groupsCount = 2;
     QString filename = QFINDTESTDATA("/data/ObjTorture/cube_alternate_groups.obj");
 
-    bool isOk = ObjReader::read(filename, mesh, message);
-    if(!isOk)
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
+    if(!message.isEmpty())
         qDebug() << message;
-    bool isGroupCountsOk = mesh.polygonGroupNames.size() == groupsCount;
+    bool isGroupCountsOk = mesh.polygonGroupNames().size() == groupsCount;
 
     if(!isGroupCountsOk){
-        qDebug() << mesh.polygonGroupNames;
+        qDebug() << mesh.polygonGroupNames();
     }
-    QVERIFY(isOk);
+    QVERIFY(message.isEmpty());
     QVERIFY(isGroupCountsOk);
 }
 
@@ -132,38 +128,36 @@ void ObjMeshTest::testVertexOutOfRange()
 void ObjMeshTest::testFileParseFromRapidCube()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
+
 
     QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/cube.obj");
 
-    bool isOk = ObjReader::read(filename, mesh, message);
-    if(!isOk)
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
+    if(!message.isEmpty())
         qDebug() << message;
-    QVERIFY(isOk);
+    QVERIFY(message.isEmpty());
 }
 
 void ObjMeshTest::testFileParseFromRapidCube_mtl()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
 
     QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/cube_mtl.obj");
-    bool isOk = ObjReader::read(filename, mesh, message);
-    if(!isOk)
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
+    if(!message.isEmpty())
         qDebug() << message;
-    QVERIFY(isOk);
+    QVERIFY(message.isEmpty());
 }
 
 void ObjMeshTest::testFileParseFromRapidPrimitives()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
 
     QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/primitives.obj");
     //не пройдет из-за отрицательных индексов
-    bool isOk = ObjReader::read(filename, mesh, message);
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
     bool isOkMessage = message.contains("out of range", Qt::CaseInsensitive);
-    if(isOk)
+    if(message.isEmpty())
         qDebug() << message;
     QVERIFY(isOkMessage);
 }
@@ -171,25 +165,22 @@ void ObjMeshTest::testFileParseFromRapidPrimitives()
 void ObjMeshTest::testFileParseFromRapidMario()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
 
     QString filename = QFINDTESTDATA("/data/ObjTorture/rapidobj/mario.obj");
 
-    bool isOk = ObjReader::read(filename, mesh, message);
-    if(!isOk)
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
+    if(!message.isEmpty())
         qDebug() << message;
-    QVERIFY(isOk);
+    QVERIFY(message.isEmpty());
 }
 
 void ObjMeshTest::testFileParseFromWikiIlligalSpaces()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
-
     QString filename = QFINDTESTDATA("/data/ObjTorture/wikipedia/illegal_face_spaces.obj");
-    bool isOk = ObjReader::read(filename, mesh, message);
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
     bool isOkMessage = message.contains("/0/0", Qt::CaseInsensitive);
-    if(isOk || !isOkMessage)
+    if(message.isEmpty() || !isOkMessage)
         qDebug() << message;
     QVERIFY(isOkMessage);
 }
@@ -197,12 +188,10 @@ void ObjMeshTest::testFileParseFromWikiIlligalSpaces()
 void ObjMeshTest::testFileParseFromWikiInfNan()
 {
     QString message;
-    ObjReader::ObjMesh mesh;
-
     QString filename = QFINDTESTDATA("/data/ObjTorture/wikipedia/inf_nan.obj");
-    bool isOk = ObjReader::read(filename, mesh, message);
+    ObjReader::ObjMesh mesh = ObjReader::read(filename, message);
     bool isOkMessage = message.contains("inf", Qt::CaseInsensitive) && message.contains("inf", Qt::CaseInsensitive);;
-    if(isOk || !isOkMessage)
+    if(message.isEmpty() || !isOkMessage)
         qDebug() << message;
     QVERIFY(isOkMessage);
 }
