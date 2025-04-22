@@ -25,20 +25,16 @@ class Viewport : public QOpenGLWidget
 
     Camera *m_camera = nullptr;
     QOpenGLBuffer *m_vertexBuffer = nullptr;
-    QOpenGLShaderProgram *m_shader = nullptr;
-    QOpenGLShaderProgram *m_wireframe_shader = nullptr;
 public:
     explicit Viewport(Camera *camera, QWidget *parent = nullptr);
     ~Viewport();
+    void ClearDrawableObjects();
     Viewport(const Viewport &other) = delete;
     Viewport(Viewport &&other) = delete;
     Viewport &operator=(const Viewport &other) = delete;
     Viewport &operator=(Viewport &&other) = delete;
 
-    bool addObject(
-        const QVector<float> &triangleVertexCoords,
-        const QVector<float> &triangleNormalCoords,
-        QOpenGLShaderProgram *shader = nullptr);
+    bool addObject(DrawableObject *dObject);
 protected:
     void initializeGL() override;
     void resizeGL(int width, int height) override;

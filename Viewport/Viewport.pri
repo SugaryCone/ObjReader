@@ -1,7 +1,7 @@
 !VIEWPORT_PRI {
 CONFIG += VIEWPORT_PRI
 INCLUDEPATH *= $$clean_path($$PWD/../)
-include($$PWD/../ObjReader/ObjReader.pri)
+
 HEADERS += \
 	$$PWD/viewport.h \	
 	$$PWD/camera.h \

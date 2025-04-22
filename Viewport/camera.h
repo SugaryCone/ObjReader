@@ -17,6 +17,9 @@ public:
         );
     QMatrix4x4 viewMatrix() const;
     QMatrix4x4 projectionMatrix(const float aspectRatio) const;
+    QQuaternion rataion() const;
+    void zooming(float distance);
+    void doRotation(QQuaternion rotation);
 protected:
     const float m_fovY = 45;
     const float m_zNear = 0.001;

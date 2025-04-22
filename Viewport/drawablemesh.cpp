@@ -10,31 +10,28 @@ ViewportTool::DrawableMesh::DrawableMesh(
     const QVector<float> &triangleFlatNormalCoords,
     QOpenGLShaderProgram *shader)
 {
-    //ПЕРЕПИСАТЬ
     m_shader = shader;
 
     m_vertexBuffer = new QOpenGLBuffer(QOpenGLBuffer::VertexBuffer);
-    if(m_vertexBuffer->create()){
-        if(!m_vertexBuffer->bind()){
-            qDebug() << "m_vertexBuffer bind error";
-            return;
-        }
+    if(m_vertexBuffer->create() && m_vertexBuffer->bind()){
         int dataSize = triangleFlatVertexCoords.size() * sizeof(float);
         m_nVertices = triangleFlatVertexCoords.size() / 3;
         m_vertexBuffer->allocate(triangleFlatVertexCoords.constData(), dataSize);
         m_vertexBuffer->release();
+    } else {
+        qDebug() << "vertexBuffer creata and bind error";
+        delete m_vertexBuffer;
     }
+
     m_normalBuffer = new QOpenGLBuffer(QOpenGLBuffer::VertexBuffer);
-    if(m_normalBuffer->create()){
-        if(!m_normalBuffer->bind()){
-            qDebug() << "m_normalBuffer bind error";
-            return;
-        }
+    if(m_normalBuffer->create() && m_normalBuffer->bind()){
         int dataSize = triangleFlatNormalCoords.size() * sizeof(float);
         m_normalBuffer->allocate(triangleFlatNormalCoords.constData(), dataSize);
         m_normalBuffer->release();
-    } else
-        qDebug() << "m_normalBuffer bind create error";
+    } else {
+        qDebug() << "normalBuffer creata and bind error";
+        delete m_normalBuffer;
+    }
 }
 
 ViewportTool::DrawableMesh::~DrawableMesh()

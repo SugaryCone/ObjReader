@@ -6,7 +6,7 @@ varying vec3 m_normal;
 void main(void)
 {
     vec3 color = vec3(0.2, 0.4, 0.4);
-    vec3 lightDir = vec3(0.0, 0.0, -1.0);
+    vec3 lightDir = vec3(0.0, 0.0, -1.5);
     float diffuse = dot(m_normal, -lightDir);
     vec3 viewDir = normalize(m_vertex);
     vec3 reflectedLightDir = reflect(lightDir, m_normal);

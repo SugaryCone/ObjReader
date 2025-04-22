@@ -30,6 +30,22 @@ QMatrix4x4 Camera::projectionMatrix(const float aspectRatio) const
     return projectionMatrix;
 }
 
+QQuaternion Camera::rataion() const
+{
+    return m_rotation;
+}
+
+void Camera::zooming(float distance)
+{
+    float currentZ = m_origin.z();
+    m_origin.setZ(currentZ + distance);
+}
+
+void Camera::doRotation(QQuaternion rotation)
+{
+    m_rotation = rotation;
+}
+
 QMatrix4x4 Camera::cameraToWorldMatrix() const
 {
     QMatrix4x4 matrix;

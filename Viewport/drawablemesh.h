@@ -8,8 +8,6 @@ namespace ViewportTool {
 class DrawableMesh: public DrawableObject
 {
 public:
-    //! REVIEW: если переменная хранит плоские координаты, надо писать об этом явно в названии
-    //! REVIEW: const &
     DrawableMesh(
         const QVector<float> &triangleFlatVertexCoords,
         const QVector<float> &triangleFlatNormalCoords,
